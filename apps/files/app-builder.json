@@ -1,0 +1,38 @@
+{
+  "package_name": "filer",
+  "version": "0.1.2",
+  "app_name": "Flip Files",
+  "bin_name": "filer",
+  "description": "Filer: pixel-art file manager (browse, view, rename, copy/move, trash)",
+  "store": {
+    "summary": "File manager: browse, view text and pictures, rename, copy, move, trash",
+    "description": "Browse your files, read text and code, view pictures, and rename, copy, move or delete with an undoable trash. Long names scroll; jobs show progress.\n\nPart of a family of Flipper-style pixel-art apps sharing one UI kit: a soft-key bar on keys 4-8 under the screen, orange / inverted / glass themes, UI sounds. Fn+H shows the keys on every screen.\n\nSource: https://github.com/theuncancelable/cardputerzero/tree/main/apps/files",
+    "categories": [
+      "System Tools"
+    ],
+    "screenshots": [
+      "store/screenshots/1-home.png",
+      "store/screenshots/2-pictures.png",
+      "store/screenshots/3-code.png",
+      "store/screenshots/4-image.png",
+      "store/screenshots/5-menu.png"
+    ],
+    "icon": "store/icon.png",
+    "license": "MIT",
+    "source_repo": "https://github.com/theuncancelable/cardputerzero",
+    "author": {
+      "github": "theuncancelable",
+      "display_name": "theuncancelable"
+    },
+    "share_code": "FFIL",
+    "permissions": {
+      "camera": false,
+      "microphone": false,
+      "imu": false,
+      "network": false,
+      "additional_hardware": false,
+      "background_service": false,
+      "external_display": false
+    }
+  }
+}

@@ -1,0 +1,38 @@
+{
+  "package_name": "flipterm",
+  "version": "0.2.0",
+  "app_name": "Flip Terminal",
+  "bin_name": "flipterm",
+  "description": "Terminal: bash in the flipkit pixel style (pyte emulator, 80x24 / 53x18)",
+  "store": {
+    "summary": "bash in a real terminal: colours, htop and nano, three text sizes",
+    "description": "A full terminal emulator for bash, sharp at the screen's native resolution, with colours, full-screen programs like htop and nano, scrollback, three text sizes and a sticky Ctrl key.\n\nPart of a family of Flipper-style pixel-art apps sharing one UI kit: a soft-key bar on keys 4-8 under the screen, orange / inverted / glass themes, UI sounds. Fn+H shows the keys on every screen.\n\nSource: https://github.com/theuncancelable/cardputerzero/tree/main/apps/terminal",
+    "categories": [
+      "Development",
+      "System Tools"
+    ],
+    "screenshots": [
+      "store/screenshots/1-shell-size1.png",
+      "store/screenshots/2-htop.png",
+      "store/screenshots/3-nano.png",
+      "store/screenshots/4-shell-size2.png"
+    ],
+    "icon": "store/icon.png",
+    "license": "MIT",
+    "source_repo": "https://github.com/theuncancelable/cardputerzero",
+    "author": {
+      "github": "theuncancelable",
+      "display_name": "theuncancelable"
+    },
+    "share_code": "FTRM",
+    "permissions": {
+      "camera": false,
+      "microphone": false,
+      "imu": false,
+      "network": false,
+      "additional_hardware": false,
+      "background_service": false,
+      "external_display": false
+    }
+  }
+}

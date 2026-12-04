@@ -1,0 +1,38 @@
+{
+  "package_name": "flipqr",
+  "version": "0.1.0",
+  "app_name": "Flip QR",
+  "bin_name": "flipqr",
+  "description": "QR: text, links, Wi-Fi and device info as big crisp QR codes, flipkit pixel style",
+  "store": {
+    "summary": "Show text, links, your Wi-Fi or device info as a big, crisp QR code",
+    "description": "Type text or a link, pick a saved item, share the current Wi-Fi network as a join code, or show the device's IP and SSH command, as the largest sharp QR code the screen allows. Other apps can open it with `flipqr --text`.\n\nPart of a family of Flipper-style pixel-art apps sharing one UI kit: a soft-key bar on keys 4-8 under the screen, orange / inverted / glass themes, UI sounds. Fn+H shows the keys on every screen.\n\nSource: https://github.com/theuncancelable/cardputerzero/tree/main/apps/qr",
+    "categories": [
+      "System Tools"
+    ],
+    "screenshots": [
+      "store/screenshots/1-link.png",
+      "store/screenshots/2-home.png",
+      "store/screenshots/3-wifi.png",
+      "store/screenshots/4-ssh.png",
+      "store/screenshots/5-saved.png"
+    ],
+    "icon": "store/icon.png",
+    "license": "MIT",
+    "source_repo": "https://github.com/theuncancelable/cardputerzero",
+    "author": {
+      "github": "theuncancelable",
+      "display_name": "theuncancelable"
+    },
+    "share_code": "FLQR",
+    "permissions": {
+      "camera": false,
+      "microphone": false,
+      "imu": false,
+      "network": false,
+      "additional_hardware": false,
+      "background_service": false,
+      "external_display": false
+    }
+  }
+}

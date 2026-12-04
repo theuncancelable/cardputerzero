@@ -1,0 +1,37 @@
+{
+  "package_name": "aistudio",
+  "version": "0.4.0",
+  "app_name": "Flip AI Studio",
+  "bin_name": "aistudio",
+  "description": "AI Studio: chat with Claude or Gemini, streamed, with saved chats",
+  "store": {
+    "summary": "Chat with Claude or Gemini, streamed, with saved chats (your own API key)",
+    "description": "Type a question, read the answer as it streams in. Claude (Haiku or Sonnet) or Gemini, with saved chats. Bring your own API key: the app shows how to add it over SSH and never displays or logs it.\n\nPart of a family of Flipper-style pixel-art apps sharing one UI kit: a soft-key bar on keys 4-8 under the screen, orange / inverted / glass themes, UI sounds. Fn+H shows the keys on every screen.\n\nSource: https://github.com/theuncancelable/cardputerzero/tree/main/apps/aistudio",
+    "categories": [
+      "AI"
+    ],
+    "screenshots": [
+      "store/screenshots/1-chat-bottom.png",
+      "store/screenshots/2-new-chat.png",
+      "store/screenshots/3-chats.png",
+      "store/screenshots/4-settings.png"
+    ],
+    "icon": "store/icon.png",
+    "license": "MIT",
+    "source_repo": "https://github.com/theuncancelable/cardputerzero",
+    "author": {
+      "github": "theuncancelable",
+      "display_name": "theuncancelable"
+    },
+    "share_code": "FAIS",
+    "permissions": {
+      "camera": false,
+      "microphone": false,
+      "imu": false,
+      "network": true,
+      "additional_hardware": false,
+      "background_service": false,
+      "external_display": false
+    }
+  }
+}

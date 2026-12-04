@@ -1,0 +1,39 @@
+{
+  "package_name": "flipnet",
+  "version": "0.1.0",
+  "app_name": "Flip Network",
+  "bin_name": "flipnet",
+  "description": "Network: Wi-Fi scan, ping, LAN devices, port check, speed test and info in the flipkit pixel style",
+  "store": {
+    "summary": "Wi-Fi scanner, ping graph, LAN devices, port check and speed test",
+    "description": "Nearby Wi-Fi networks with signal, channel and security; your connection's details; ping with a live latency graph; the devices on your network; a TCP port check; a speed test with a small data cap; interfaces and public IP. Only scan networks you're allowed to.\n\nPart of a family of Flipper-style pixel-art apps sharing one UI kit: a soft-key bar on keys 4-8 under the screen, orange / inverted / glass themes, UI sounds. Fn+H shows the keys on every screen.\n\nSource: https://github.com/theuncancelable/cardputerzero/tree/main/apps/nettools",
+    "categories": [
+      "System Tools"
+    ],
+    "screenshots": [
+      "store/screenshots/1-menu.png",
+      "store/screenshots/2-wifi.png",
+      "store/screenshots/3-ping.png",
+      "store/screenshots/4-lan.png",
+      "store/screenshots/5-speed-done.png",
+      "store/screenshots/6-info.png"
+    ],
+    "icon": "store/icon.png",
+    "license": "MIT",
+    "source_repo": "https://github.com/theuncancelable/cardputerzero",
+    "author": {
+      "github": "theuncancelable",
+      "display_name": "theuncancelable"
+    },
+    "share_code": "FNET",
+    "permissions": {
+      "camera": false,
+      "microphone": false,
+      "imu": false,
+      "network": true,
+      "additional_hardware": false,
+      "background_service": false,
+      "external_display": false
+    }
+  }
+}
