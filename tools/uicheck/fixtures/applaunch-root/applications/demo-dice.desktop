@@ -1,0 +1,7 @@
+[Desktop Entry]
+Name=Dice
+Exec=/usr/share/APPLaunch/bin/demo-dice
+Terminal=false
+Sysplause=true
+Icon=share/images/demo-dice.png
+Type=Application

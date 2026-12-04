@@ -1,0 +1,7 @@
+[Desktop Entry]
+Name=Tides
+Exec=/usr/share/APPLaunch/bin/demo-tides
+Terminal=false
+Sysplause=true
+Icon=share/images/demo-tides.png
+Type=Application

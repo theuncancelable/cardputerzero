@@ -1,0 +1,7 @@
+[Desktop Entry]
+Name=Metronome
+Exec=/usr/share/APPLaunch/bin/demo-metronome
+Terminal=false
+Sysplause=true
+Icon=share/images/demo-metronome.png
+Type=Application

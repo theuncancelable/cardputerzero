@@ -1,0 +1,7 @@
+[Desktop Entry]
+Name=Tuner
+Exec=/usr/share/APPLaunch/bin/demo-tuner
+Terminal=false
+Sysplause=true
+Icon=share/images/demo-tuner.png
+Type=Application

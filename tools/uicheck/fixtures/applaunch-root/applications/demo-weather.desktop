@@ -1,0 +1,7 @@
+[Desktop Entry]
+Name=Weather
+Exec=/usr/share/APPLaunch/bin/demo-weather
+Terminal=false
+Sysplause=true
+Icon=share/images/demo-weather.png
+Type=Application

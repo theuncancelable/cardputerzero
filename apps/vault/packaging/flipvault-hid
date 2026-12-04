@@ -1,0 +1,161 @@
+#!/bin/sh
+# Vault's USB keyboard: adds a HID keyboard to the USB gadget, or takes it away.
+#
+#   sudo flipvault-hid on      prints /dev/hidgN (chowned to the calling user)
+#   sudo flipvault-hid off     back to how it was (ADB only, or no gadget)
+#   sudo flipvault-hid grant   hand /dev/hidgN to the caller again (after a re-bind)
+#   sudo flipvault-hid status
+#
+# With adbd's gadget (g1) present, the keyboard joins it as a second function
+# in the same configuration, so ADB keeps working (the port re-enumerates
+# once). Without it, a keyboard-only gadget "flipvault" is made, and removed
+# again by `off`. Whatever happens, the UDC is bound back to g1 if g1 exists,
+# so the port is never left dead.
+set -u
+
+CFS=/sys/kernel/config/usb_gadget
+G1=$CFS/g1
+OWN=$CFS/flipvault
+FN=hid.flipvault
+UDC=$(ls /sys/class/udc 2>/dev/null | head -1)
+
+log() { echo "$*" >&2; logger -t flipvault-hid "$*" 2>/dev/null || true; }
+
+[ -n "$UDC" ] || { log "no USB device controller"; exit 3; }
+
+# Boot keyboard report descriptor (8-byte reports: modifiers, reserved, 6 keys).
+# configfs takes it in ONE write (each write replaces the last), hence the temp file.
+report_desc() {
+    printf '\005\001\011\006\241\001\005\007\031\340\051\347\025\000\045\001\165\001\225\010\201\002\225\001\165\010\201\001\225\005\165\001\005\010\031\001\051\005\221\002\225\001\165\003\221\001\225\006\165\010\025\000\045\145\005\007\031\000\051\145\201\000\300'
+}
+
+make_fn() {   # $1 gadget dir
+    f=$1/functions/$FN
+    [ -d "$f" ] && return 0
+    mkdir "$f" || return 1
+    echo 1 > "$f/protocol"
+    echo 1 > "$f/subclass"
+    echo 8 > "$f/report_length"
+    t=$(mktemp) || return 1
+    report_desc > "$t"
+    cat "$t" > "$f/report_desc"
+    rm -f "$t"
+    [ "$(wc -c < "$f/report_desc")" -eq 63 ] || { log "report descriptor not written"; return 1; }
+}
+
+bind() {     # $1 gadget dir: bind it and keep it bound until it stays bound.
+    # adbd closes and reopens its functionfs endpoint after every unbind, and the
+    # close unbinds the gadget again, so one successful write isn't enough:
+    # rebind until it has held for 1.5 s (gives up after 10 s).
+    i=0; held=0
+    while [ $i -lt 100 ]; do
+        if [ -n "$(cat "$1/UDC" 2>/dev/null)" ]; then
+            held=$((held + 1))
+            [ $held -ge 15 ] && return 0
+        else
+            held=0
+            # (g1 can vanish for a moment: the adbd restart that cardputer-adb-hotplug
+            # does on connect deletes and remakes it, and binds it itself)
+            { echo "$UDC" > "$1/UDC"; } 2>/dev/null || true
+        fi
+        i=$((i + 1)); sleep 0.1
+    done
+    return 1
+}
+
+unbind() { [ -e "$1/UDC" ] && [ -n "$(cat "$1/UDC")" ] && echo "" > "$1/UDC"; return 0; }
+
+restore_adb() {   # never leave the port unbound while adbd's gadget exists
+    if [ -d "$G1" ] && [ -z "$(cat "$G1/UDC" 2>/dev/null)" ]; then
+        bind "$G1" || log "could not rebind g1"
+    fi
+}
+
+dev_node() {      # $1 function dir -> /dev/hidgN (matched by major:minor)
+    want=$(cat "$1/dev" 2>/dev/null) || return 1
+    for n in /dev/hidg*; do
+        [ -c "$n" ] && [ "$(stat -c '%Hr:%Lr' "$n")" = "$want" ] && { echo "$n"; return 0; }
+    done
+    return 1
+}
+
+give_node() {     # wait for udev, then hand the node to the caller only
+    i=0
+    while [ $i -lt 30 ]; do
+        n=$(dev_node "$1") && [ -e "$n" ] && {
+            chown "${SUDO_UID:-0}:${SUDO_GID:-0}" "$n"; chmod 600 "$n"; echo "$n"; return 0; }
+        i=$((i + 1)); sleep 0.1
+    done
+    log "keyboard device did not appear"
+    return 1
+}
+
+case "${1:-}" in
+on)
+    modprobe usb_f_hid 2>/dev/null || true
+    if [ -d "$G1" ]; then
+        if [ -L "$G1/configs/c.1/$FN" ]; then
+            trap restore_adb EXIT
+            bind "$G1" || { log "can't bind"; exit 5; }
+            give_node "$G1/functions/$FN"; exit $?
+        fi
+        trap restore_adb EXIT
+        unbind "$G1"
+        make_fn "$G1" || { log "can't make the keyboard function"; exit 4; }
+        [ -L "$G1/configs/c.1/$FN" ] || ln -s "$G1/functions/$FN" "$G1/configs/c.1/$FN"
+        if ! bind "$G1"; then
+            log "bind with keyboard failed; back to ADB only"
+            rm -f "$G1/configs/c.1/$FN"; rmdir "$G1/functions/$FN" 2>/dev/null
+            exit 5
+        fi
+        give_node "$G1/functions/$FN"; exit $?
+    fi
+    # No ADB gadget: a keyboard of our own.
+    if [ ! -d "$OWN" ]; then
+        mkdir -p "$OWN/strings/0x409" "$OWN/configs/c.1/strings/0x409" || exit 4
+        echo 0x1d6b > "$OWN/idVendor"      # Linux Foundation
+        echo 0x0104 > "$OWN/idProduct"     # multifunction composite gadget
+        echo 0x0200 > "$OWN/bcdUSB"
+        echo "M5Stack" > "$OWN/strings/0x409/manufacturer"
+        echo "CardputerZero Vault" > "$OWN/strings/0x409/product"
+        echo "Keyboard" > "$OWN/configs/c.1/strings/0x409/configuration"
+        echo 100 > "$OWN/configs/c.1/MaxPower"
+        make_fn "$OWN" || exit 4
+        ln -s "$OWN/functions/$FN" "$OWN/configs/c.1/$FN"
+    fi
+    [ -n "$(cat "$OWN/UDC")" ] || bind "$OWN" || { log "UDC busy"; exit 5; }
+    give_node "$OWN/functions/$FN"; exit $?
+    ;;
+grant)
+    # The node is re-made (root-owned) whenever the gadget re-binds, e.g. when
+    # cardputer-adb-hotplug restarts adbd on connect: hand it over again.
+    if [ -L "$G1/configs/c.1/$FN" ]; then give_node "$G1/functions/$FN"; exit $?; fi
+    if [ -d "$OWN/functions/$FN" ]; then give_node "$OWN/functions/$FN"; exit $?; fi
+    log "keyboard is off"; exit 6
+    ;;
+off)
+    if [ -d "$OWN" ]; then
+        unbind "$OWN"
+        rm -f "$OWN/configs/c.1/$FN"
+        rmdir "$OWN/configs/c.1/strings/0x409" "$OWN/configs/c.1" "$OWN/functions/$FN" \
+              "$OWN/strings/0x409" "$OWN" 2>/dev/null
+    fi
+    if [ -d "$G1" ] && [ -e "$G1/configs/c.1/$FN" -o -d "$G1/functions/$FN" ]; then
+        trap restore_adb EXIT
+        unbind "$G1"
+        rm -f "$G1/configs/c.1/$FN"
+        rmdir "$G1/functions/$FN" 2>/dev/null
+        bind "$G1" || { log "rebind failed"; exit 5; }
+    fi
+    exit 0
+    ;;
+status)
+    st=$(cat /sys/class/udc/$UDC/state 2>/dev/null)
+    if [ -L "$G1/configs/c.1/$FN" ]; then echo "adb+keyboard $st"
+    elif [ -d "$OWN" ]; then echo "keyboard $st"
+    elif [ -d "$G1" ]; then echo "adb $st"
+    else echo "none $st"; fi
+    ;;
+*)
+    echo "usage: $0 on|off|grant|status" >&2; exit 2 ;;
+esac

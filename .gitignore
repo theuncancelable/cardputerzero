@@ -1,0 +1,31 @@
+# macOS / Python
+.DS_Store
+__pycache__/
+*.pyc
+
+# build output
+dist/
+build/
+*.deb
+experiments/hello-lvgl/.cache/
+experiments/hello-lvgl/build*/
+
+# M5Stack's own repos (clone them: see vendor/README.md)
+vendor/AppBuilder/
+vendor/Template/
+
+# UI checks: local Python env, generated reports, big test data
+tools/uicheck/.venv/
+tools/uicheck/report/
+tools/uicheck/fixtures/*.zim
+
+# scratch files the previews generate
+**/preview/_sample/
+**/preview/_work/
+tools/uicheck/sound-audition/
+
+# your device (user@address), read by every deploy.sh
+.device
+
+# M5Stack's own boot splash (copy it from the device, see system/bootsplash/README.md)
+system/bootsplash/m5-original.bin

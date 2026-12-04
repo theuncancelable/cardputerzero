@@ -1,0 +1,7 @@
+[Desktop Entry]
+Name=Clock
+Exec=/usr/share/APPLaunch/bin/demo-clock
+Terminal=false
+Sysplause=true
+Icon=share/images/demo-clock.png
+Type=Application

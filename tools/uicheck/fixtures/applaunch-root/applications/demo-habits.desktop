@@ -1,0 +1,7 @@
+[Desktop Entry]
+Name=Habits
+Exec=/usr/share/APPLaunch/bin/demo-habits
+Terminal=false
+Sysplause=true
+Icon=share/images/demo-habits.png
+Type=Application

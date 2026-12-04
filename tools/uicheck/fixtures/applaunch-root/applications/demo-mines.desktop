@@ -1,0 +1,7 @@
+[Desktop Entry]
+Name=Mines
+Exec=/usr/share/APPLaunch/bin/demo-mines
+Terminal=false
+Sysplause=true
+Icon=share/images/demo-mines.png
+Type=Application

@@ -1,0 +1,7 @@
+[Desktop Entry]
+Name=Files
+Exec=/usr/share/APPLaunch/bin/filer
+Terminal=false
+Sysplause=true
+Icon=share/images/filer.png
+Type=Application

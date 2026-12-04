@@ -1,0 +1,7 @@
+[Desktop Entry]
+Name=Sketch
+Exec=/usr/share/APPLaunch/bin/demo-sketch
+Terminal=false
+Sysplause=true
+Icon=share/images/demo-sketch.png
+Type=Application

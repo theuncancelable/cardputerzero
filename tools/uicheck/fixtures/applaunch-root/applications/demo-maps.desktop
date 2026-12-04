@@ -1,0 +1,7 @@
+[Desktop Entry]
+Name=Maps
+Exec=/usr/share/APPLaunch/bin/demo-maps
+Terminal=false
+Sysplause=true
+Icon=share/images/demo-maps.png
+Type=Application

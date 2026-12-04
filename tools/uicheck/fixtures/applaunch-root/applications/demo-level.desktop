@@ -1,0 +1,7 @@
+[Desktop Entry]
+Name=Level
+Exec=/usr/share/APPLaunch/bin/demo-level
+Terminal=false
+Sysplause=true
+Icon=share/images/demo-level.png
+Type=Application

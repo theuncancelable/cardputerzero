@@ -1,0 +1,7 @@
+[Desktop Entry]
+Name=Snake
+Exec=/usr/share/APPLaunch/bin/demo-snake
+Terminal=false
+Sysplause=true
+Icon=share/images/demo-snake.png
+Type=Application

@@ -1,0 +1,7 @@
+[Desktop Entry]
+Name=Quiz
+Exec=/usr/share/APPLaunch/bin/demo-quiz
+Terminal=false
+Sysplause=true
+Icon=share/images/demo-quiz.png
+Type=Application

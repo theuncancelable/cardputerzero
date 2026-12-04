@@ -1,0 +1,7 @@
+[Desktop Entry]
+Name=Morse
+Exec=/usr/share/APPLaunch/bin/demo-morse
+Terminal=false
+Sysplause=true
+Icon=share/images/demo-morse.png
+Type=Application

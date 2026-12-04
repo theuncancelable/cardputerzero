@@ -1,0 +1,7 @@
+[Desktop Entry]
+Name=Bus Times
+Exec=/usr/share/APPLaunch/bin/demo-bus-times
+Terminal=false
+Sysplause=true
+Icon=share/images/demo-bus-times.png
+Type=Application

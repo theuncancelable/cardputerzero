@@ -1,0 +1,7 @@
+[Desktop Entry]
+Name=Stars
+Exec=/usr/share/APPLaunch/bin/demo-stars
+Terminal=false
+Sysplause=true
+Icon=share/images/demo-stars.png
+Type=Application

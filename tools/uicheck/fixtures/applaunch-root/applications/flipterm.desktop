@@ -1,0 +1,7 @@
+[Desktop Entry]
+Name=Terminal
+Exec=/usr/share/APPLaunch/bin/flipterm
+Terminal=false
+Sysplause=true
+Icon=share/images/flipterm.png
+Type=Application

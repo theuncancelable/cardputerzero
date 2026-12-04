@@ -1,0 +1,7 @@
+[Desktop Entry]
+Name=Calculator
+Exec=/usr/share/APPLaunch/bin/flipcalc
+Terminal=false
+Sysplause=true
+Icon=share/images/flipcalc.png
+Type=Application

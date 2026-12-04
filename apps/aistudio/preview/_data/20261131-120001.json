@@ -1,0 +1,1 @@
+{"id": "20261131-120001", "title": "How far is the Moon?", "model": "claude-haiku-5-5", "created": 1796029888.474981, "updated": 1796011888.474727, "messages": [{"role": "user", "text": "How far is the Moon?"}, {"role": "assistant", "text": "About 384,400 km on average, roughly 1.3 light-seconds."}]}

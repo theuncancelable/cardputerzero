@@ -1,0 +1,7 @@
+[Desktop Entry]
+Name=A1 Panel
+Exec=/usr/share/APPLaunch/bin/a1panel
+Terminal=false
+Sysplause=true
+Icon=share/images/a1panel.png
+Type=Application

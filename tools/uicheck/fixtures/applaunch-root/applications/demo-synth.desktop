@@ -1,0 +1,7 @@
+[Desktop Entry]
+Name=Synth
+Exec=/usr/share/APPLaunch/bin/demo-synth
+Terminal=false
+Sysplause=true
+Icon=share/images/demo-synth.png
+Type=Application

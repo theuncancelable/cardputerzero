@@ -1,0 +1,7 @@
+[Desktop Entry]
+Name=Camera
+Exec=/usr/share/APPLaunch/bin/demo-camera
+Terminal=false
+Sysplause=true
+Icon=share/images/demo-camera.png
+Type=Application

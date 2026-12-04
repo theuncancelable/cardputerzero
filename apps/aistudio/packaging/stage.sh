@@ -1,0 +1,16 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+mkdir -p "$STAGE$APP_INSTALL_DIR/aistudio"
+install -m 0644 src/aistudio/*.py "$STAGE$APP_INSTALL_DIR/aistudio/"
+mkdir -p "$STAGE$APP_INSTALL_DIR/flipkit"
+install -m 0644 src/flipkit/*.py "$STAGE$APP_INSTALL_DIR/flipkit/"   # the shared UI kit, vendored
+install -d "$STAGE$APP_INSTALL_DIR/flipkit/sounds" && install -m 0644 src/flipkit/sounds/*.wav "$STAGE$APP_INSTALL_DIR/flipkit/sounds/"   # UI sounds
+
+tmp=$(mktemp)
+cat >"$tmp" <<'EOS'
+#!/bin/sh
+PYTHONPATH=/usr/share/APPLaunch/apps/aistudio exec python3 -B -m aistudio "$@"
+EOS
+install -D -m 0755 "$tmp" "$STAGE$INSTALL_PREFIX/bin/$PKG_NAME"
+rm -f "$tmp"

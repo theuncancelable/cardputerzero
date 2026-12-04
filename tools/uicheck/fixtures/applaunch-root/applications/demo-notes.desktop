@@ -1,0 +1,7 @@
+[Desktop Entry]
+Name=Notes
+Exec=/usr/share/APPLaunch/bin/demo-notes
+Terminal=false
+Sysplause=true
+Icon=share/images/demo-notes.png
+Type=Application

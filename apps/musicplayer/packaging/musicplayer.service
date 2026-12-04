@@ -1,0 +1,13 @@
+[Unit]
+Description=Music player daemon (CardputerZero "Music" app)
+After=pipewire-pulse.service wireplumber.service
+Wants=pipewire-pulse.service
+
+[Service]
+ExecStart=/usr/share/APPLaunch/bin/musicplayer --daemon
+Restart=on-failure
+RestartSec=3
+# Music first: twice the CPU share of other user programs (the app, ZeroDesk...)
+# when the CPU is contended. Downloads inside it run at nice 19 anyway.
+CPUWeight=200
+# Exits by itself after 30 idle minutes; the app starts it again.

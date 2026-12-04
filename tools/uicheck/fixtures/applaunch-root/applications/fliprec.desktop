@@ -1,0 +1,7 @@
+[Desktop Entry]
+Name=Recorder
+Exec=/usr/share/APPLaunch/bin/fliprec
+Terminal=false
+Sysplause=true
+Icon=share/images/fliprec.png
+Type=Application

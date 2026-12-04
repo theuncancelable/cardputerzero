@@ -1,0 +1,7 @@
+[Desktop Entry]
+Name=Chat
+Exec=/usr/share/APPLaunch/bin/demo-chat
+Terminal=false
+Sysplause=true
+Icon=share/images/demo-chat.png
+Type=Application

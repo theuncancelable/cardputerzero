@@ -1,0 +1,7 @@
+[Desktop Entry]
+Name=Tunes
+Exec=/usr/share/APPLaunch/bin/musicplayer
+Terminal=false
+Sysplause=true
+Icon=share/images/musicplayer.png
+Type=Application

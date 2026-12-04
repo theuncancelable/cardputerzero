@@ -1,0 +1,7 @@
+[Desktop Entry]
+Name=Garden
+Exec=/usr/share/APPLaunch/bin/demo-garden
+Terminal=false
+Sysplause=true
+Icon=share/images/demo-garden.png
+Type=Application

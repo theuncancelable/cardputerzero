@@ -1,0 +1,7 @@
+[Desktop Entry]
+Name=Radio
+Exec=/usr/share/APPLaunch/bin/demo-radio
+Terminal=false
+Sysplause=true
+Icon=share/images/demo-radio.png
+Type=Application

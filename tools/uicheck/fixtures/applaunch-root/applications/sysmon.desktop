@@ -1,0 +1,7 @@
+[Desktop Entry]
+Name=Monitor
+Exec=/usr/share/APPLaunch/bin/sysmon
+Terminal=false
+Sysplause=true
+Icon=share/images/sysmon.png
+Type=Application

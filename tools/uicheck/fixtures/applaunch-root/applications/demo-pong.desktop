@@ -1,0 +1,7 @@
+[Desktop Entry]
+Name=Pong
+Exec=/usr/share/APPLaunch/bin/demo-pong
+Terminal=false
+Sysplause=true
+Icon=share/images/demo-pong.png
+Type=Application

@@ -1,0 +1,19 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+mkdir -p "$STAGE$APP_INSTALL_DIR/tvbox"
+install -m 0644 src/tvbox/*.py "$STAGE$APP_INSTALL_DIR/tvbox/"
+install -m 0755 setup.sh "$STAGE$APP_INSTALL_DIR/setup.sh"
+
+tmp=$(mktemp)
+cat >"$tmp" <<'WRAP'
+#!/bin/sh
+# Runs in the app's own venv (yt-dlp + yt-dlp-ejs, kept up to date from the app),
+# which also sees the system's Pillow, numpy and evdev. Falls back to the system
+# Python if setup hasn't run yet; the app then offers to run it.
+PY="$HOME/.local/share/tvbox/venv/bin/python"
+[ -x "$PY" ] || PY=python3
+PYTHONPATH=/usr/share/APPLaunch/apps/tvbox exec "$PY" -B -m tvbox "$@"
+WRAP
+install -D -m 0755 "$tmp" "$STAGE$INSTALL_PREFIX/bin/$PKG_NAME"
+rm -f "$tmp"
