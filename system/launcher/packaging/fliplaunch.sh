@@ -18,7 +18,8 @@ while [ ! -e /dev/fb_lcd ] && [ "$i" -lt 150 ]; do sleep 0.1; i=$((i + 1)); done
 sudo -n sh -c 'for v in /sys/class/vtconsole/vtcon*; do echo 0 > "$v/bind"; done' 2>/dev/null || true
 # The console's login shell would also get every key typed into the home
 # screen and the apps (they read the keyboard directly): switch its keyboard
-# off (KDSKBMODE K_OFF). A reboot, or `sudo kbd_mode -u -C /dev/tty1`, undoes it.
+# off (KDSKBMODE K_OFF; /etc/profile.d/fliplaunch-console.sh repeats it after the
+# console logs in). `sudo kbd_mode -f -u -C /dev/tty1` turns it back on.
 sudo -n python3 -c 'import fcntl, os; fcntl.ioctl(os.open("/dev/tty1", os.O_RDWR | os.O_NOCTTY), 0x4B45, 4)' 2>/dev/null || true
 
 start=$(date +%s)

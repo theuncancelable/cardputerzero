@@ -12,6 +12,17 @@ install -m 0644 src/flipkit/*.py "$APP/flipkit/"            # the shared UI kit,
 install -d "$APP/flipkit/sounds" && install -m 0644 src/flipkit/sounds/*.wav "$APP/flipkit/sounds/"   # UI sounds
 install -m 0755 packaging/switch.sh "$APP/switch.sh"
 install -m 0755 packaging/fliplaunch.sh "$STAGE/usr/share/APPLaunch/bin/fliplaunch"
+# The console's auto-login shell on tty1 would get every key typed into the
+# home screen and apps: switch that console's keyboard off once it has logged
+# in (logging in resets it). Other terminals (SSH, Terminal app) are untouched.
+mkdir -p "$STAGE/etc/profile.d"
+cat > "$STAGE/etc/profile.d/fliplaunch-console.sh" <<'PROF'
+# fliplaunch: the tty1 console is hidden behind the home screen; stop it taking keys.
+if [ "$(tty 2>/dev/null)" = /dev/tty1 ] && [ -x /usr/share/APPLaunch/bin/fliplaunch ]; then
+  python3 -c 'import fcntl; fcntl.ioctl(0, 0x4B45, 4)' 2>/dev/null   # KDSKBMODE K_OFF
+fi
+PROF
+
 # Auto power-off (fliplaunch.autooff): a user service, on for every login.
 mkdir -p "$STAGE/usr/lib/systemd/user/default.target.wants"
 cat > "$STAGE/usr/lib/systemd/user/fliplaunch-autooff.service" <<UNIT
