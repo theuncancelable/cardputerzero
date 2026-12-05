@@ -10,6 +10,17 @@ FAILS="${XDG_RUNTIME_DIR:-/tmp}/fliplaunch.fails"
 n=$(cat "$FAILS" 2>/dev/null || echo 0)
 [ "$n" -ge 3 ] 2>/dev/null && exec "$STOCK"
 
+# The LCD's driver can load after the session starts (no initramfs): wait for
+# it (up to 15 s), then detach Linux's text console from it. Until then the
+# boot log shows there; after, it would draw a cursor over the home screen.
+i=0
+while [ ! -e /dev/fb_lcd ] && [ "$i" -lt 150 ]; do sleep 0.1; i=$((i + 1)); done
+sudo -n sh -c 'for v in /sys/class/vtconsole/vtcon*; do echo 0 > "$v/bind"; done' 2>/dev/null || true
+# The console's login shell would also get every key typed into the home
+# screen and the apps (they read the keyboard directly): switch its keyboard
+# off (KDSKBMODE K_OFF). A reboot, or `sudo kbd_mode -u -C /dev/tty1`, undoes it.
+sudo -n python3 -c 'import fcntl, os; fcntl.ioctl(os.open("/dev/tty1", os.O_RDWR | os.O_NOCTTY), 0x4B45, 4)' 2>/dev/null || true
+
 start=$(date +%s)
 PYTHONPATH="$APP" python3 -B -m fliplaunch "$@"
 rc=$?
