@@ -16,6 +16,11 @@ n=$(cat "$FAILS" 2>/dev/null || echo 0)
 i=0
 while [ ! -e /dev/fb_lcd ] && [ "$i" -lt 150 ]; do sleep 0.1; i=$((i + 1)); done
 sudo -n sh -c 'for v in /sys/class/vtconsole/vtcon*; do echo 0 > "$v/bind"; done' 2>/dev/null || true
+# Without the initramfs the panel can end up switched off under a running
+# framebuffer (black screen, backlight on). Power-cycle it once so it's
+# initialised after everything above has loaded.
+fb=$(basename "$(readlink -f /dev/fb_lcd 2>/dev/null)")
+[ -n "$fb" ] && sudo -n sh -c "echo 4 > /sys/class/graphics/$fb/blank; sleep 0.2; echo 0 > /sys/class/graphics/$fb/blank" 2>/dev/null || true
 # The console's login shell would also get every key typed into the home
 # screen and the apps (they read the keyboard directly): switch its keyboard
 # off (KDSKBMODE K_OFF; /etc/profile.d/fliplaunch-console.sh repeats it after the
