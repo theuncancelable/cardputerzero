@@ -25,6 +25,8 @@ ICON = appicons.SIZE        # 20
 NAME_Y = GRID_Y + ROWS * CELL_H + 1
 
 SLEEP_CHOICES = [(30, "30 S"), (60, "1 MIN"), (120, "2 MIN"), (300, "5 MIN"), (600, "10 MIN"), (0, "NEVER")]
+# Auto power-off after this many minutes left alone (fliplaunch.autooff reads it).
+AUTO_OFF_CHOICES = [(15, "15 MIN"), (30, "30 MIN"), (60, "1 HOUR"), (120, "2 HOURS"), (240, "4 HOURS"), (0, "NEVER")]
 STYLE_NAMES = {"theme": "THEME", "color": "COLOUR"}
 
 LOCK = [".###.", "#...#", "#...#", "#####", "##.##", "##.##", "#####"]
@@ -740,6 +742,8 @@ class SettingsMenu(ListScreen):
              lambda a: self.cycle_ui_sound(20), lambda a, d: self.cycle_ui_sound(10 * d)),
             (icons.MOON, "SCREEN SLEEP", sleep_label(s["sleep"]), lambda a: self.cycle_sleep(a, 1),
              lambda a, d: self.cycle_sleep(a, d)),
+            (POWER, "AUTO OFF", dict(AUTO_OFF_CHOICES).get(s.get("auto_off", 60), "%d MIN" % s.get("auto_off", 60)),
+             lambda a: self.cycle_auto_off(a, 1), lambda a, d: self.cycle_auto_off(a, d)),
             (GRID, "ICONS", STYLE_NAMES.get(s["icons"], "?"), lambda a: self.cycle_icons(a, 1),
              lambda a, d: self.cycle_icons(a, d)),
             (CONTRAST, "THEME", theme.LABELS.get(theme.name(), "?"), lambda a: self.cycle_theme(1),
@@ -787,6 +791,12 @@ class SettingsMenu(ListScreen):
         cur = app.settings["sleep"]
         i = vals.index(cur) if cur in vals else 2
         app.set_setting("sleep", vals[(i + d) % len(vals)])
+
+    def cycle_auto_off(self, app, d):
+        vals = [v for v, _ in AUTO_OFF_CHOICES]
+        cur = app.settings.get("auto_off", 60)
+        i = vals.index(cur) if cur in vals else 2
+        app.set_setting("auto_off", vals[(i + d) % len(vals)])
 
     def cycle_ui_sound(self, d):
         """UI sound volume, separate from the system volume; every app follows.

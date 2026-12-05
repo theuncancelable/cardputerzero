@@ -29,3 +29,6 @@ echo "==> Installing"
 # No "| tail" here: it would hide a failed install (e.g. dpkg's lock held by apt).
 ssh "$HOST" "out=\$(sudo dpkg -i ~/$REMOTE_DIR/dist/fliplaunch_*_all.deb 2>&1) || { echo \"\$out\"; exit 1; }; echo \"\$out\" | tail -1"
 ssh "$HOST" "/usr/share/APPLaunch/apps/fliplaunch/switch.sh status"
+# The auto power-off service restarts now (it's a separate process; the home
+# screen itself only picks up new code when APPLaunch restarts).
+ssh "$HOST" "systemctl --user daemon-reload && systemctl --user restart fliplaunch-autooff && systemctl --user is-active fliplaunch-autooff"

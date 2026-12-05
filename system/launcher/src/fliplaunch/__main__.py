@@ -230,9 +230,10 @@ def preview(outdir, root):
 
     shot("11-arrange", lambda a: arrange(a, False), "theme")
     shot("12-arrange-moving", lambda a: arrange(a, True), "theme")
-    shot("13-settings-arrange", lambda a: (a.push(ui.SettingsMenu()), a.stack[-1].__setattr__("sel", 7)))
+    shot("13-settings-arrange", lambda a: (a.push(ui.SettingsMenu()), a.stack[-1].__setattr__("sel", 8)))
     shot("13c-settings-sounds", lambda a: (a.push(ui.SettingsMenu()), a.stack[-1].__setattr__("sel", 3)))
-    shot("13b-settings-theme", lambda a: (a.push(ui.SettingsMenu()), a.stack[-1].__setattr__("sel", 6)))
+    shot("13b-settings-theme", lambda a: (a.push(ui.SettingsMenu()), a.stack[-1].__setattr__("sel", 7)))
+    shot("13d-settings-autooff", lambda a: (a.push(ui.SettingsMenu()), a.stack[-1].__setattr__("sel", 5)))
     from flipkit.keys import Key
     shot("14-help", lambda a: a.key(Key("help")))
     shot("15-help-arrange", lambda a: (arrange(a, False), a.key(Key("help"))))
@@ -254,7 +255,7 @@ def preview(outdir, root):
             a.push(screen)
         return go
 
-    shot("18-settings-new", lambda a: (a.push(ui.SettingsMenu()), a.stack[-1].__setattr__("sel", 11)))
+    shot("18-settings-new", lambda a: (a.push(ui.SettingsMenu()), a.stack[-1].__setattr__("sel", 12)))
     shot("19-bluetooth", pushed(ss.BluetoothScreen(), lambda s: (
         fixed(s.info, {"powered": True, "discoverable": False, "alias": "cp0"}),
         fixed(s.devs, [("AA:BB:CC:DD:EE:01", "Keychron K3", True, True),
