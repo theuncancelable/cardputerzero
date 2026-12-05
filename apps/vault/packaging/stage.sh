@@ -20,3 +20,8 @@ rm -f "$tmp"
 
 # Security keys on the USB-A port: readable by plugdev (see the rule).
 install -D -m 0644 packaging/70-flipvault-fido.rules "$STAGE/etc/udev/rules.d/70-flipvault-fido.rules"
+
+# Ship bytecode (built by the device's own Python) so the app starts without
+# recompiling every module: the app runs with -B and can't cache it itself.
+# unchecked-hash: never goes stale on timestamps; upgrades replace it with the .py.
+python3 -m compileall -q --invalidation-mode unchecked-hash -s "$STAGE" "$STAGE$APP_INSTALL_DIR" >/dev/null

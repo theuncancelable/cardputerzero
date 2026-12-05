@@ -33,3 +33,8 @@ install -D -m 0644 "$tmp" "$STAGE/usr/lib/systemd/user/fliptimer-boot.service"
 install -d "$STAGE/usr/lib/systemd/user/default.target.wants"
 ln -sf ../fliptimer-boot.service "$STAGE/usr/lib/systemd/user/default.target.wants/fliptimer-boot.service"
 rm -f "$tmp"
+
+# Ship bytecode (built by the device's own Python) so the app starts without
+# recompiling every module: the app runs with -B and can't cache it itself.
+# unchecked-hash: never goes stale on timestamps; upgrades replace it with the .py.
+python3 -m compileall -q --invalidation-mode unchecked-hash -s "$STAGE" "$STAGE$APP_INSTALL_DIR" >/dev/null

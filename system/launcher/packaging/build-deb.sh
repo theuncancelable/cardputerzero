@@ -12,7 +12,9 @@ install -m 0644 src/flipkit/*.py "$APP/flipkit/"            # the shared UI kit,
 install -d "$APP/flipkit/sounds" && install -m 0644 src/flipkit/sounds/*.wav "$APP/flipkit/sounds/"   # UI sounds
 install -m 0755 packaging/switch.sh "$APP/switch.sh"
 install -m 0755 packaging/fliplaunch.sh "$STAGE/usr/share/APPLaunch/bin/fliplaunch"
-python3 -m compileall -q "$APP" >/dev/null && find "$APP" -name __pycache__ -exec rm -rf {} +
+# Ship bytecode built by the device's Python so the home screen starts without
+# recompiling (it runs with -B); unchecked-hash never goes stale on timestamps.
+python3 -m compileall -q --invalidation-mode unchecked-hash -s "$STAGE" "$APP" >/dev/null
 cat > "$STAGE/DEBIAN/control" <<CTL
 Package: fliplaunch
 Version: $VER-1
