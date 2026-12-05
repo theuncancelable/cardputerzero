@@ -127,16 +127,17 @@ def scan(root=ROOT, exclude=(), check_bin=True):
 
 
 # ---- the user's own apps --------------------------------------------------------
-# The apps built in this workspace are packaged with the AppBuilder's default
-# maintainer, so that's how they're told apart from M5's and the store's.
+# The apps built in this workspace are told apart from M5's and other store apps
+# by their package Maintainer: the store releases carry the user's GitHub name,
+# older builds still carry the AppBuilder's default.
 
-OWN_MAINTAINER = "CardputerZero-Examples"
+OWN_MAINTAINERS = ("theuncancelable", "CardputerZero-Examples")
 DPKG = "/var/lib/dpkg"
 _own = (None, frozenset())
 
 
 def own_execs(root=ROOT, dpkg=DPKG):
-    """Exec lines of the installed apps whose package has OWN_MAINTAINER.
+    """Exec lines of the installed apps whose package has one of OWN_MAINTAINERS.
     Re-read only when dpkg's status file changes."""
     global _own
     status = os.path.join(dpkg, "status")
@@ -153,7 +154,7 @@ def own_execs(root=ROOT, dpkg=DPKG):
                 if line.startswith("Package: "):
                     pkg = line[9:].strip()
                 elif line.startswith("Maintainer: ") and pkg and \
-                        line[12:].strip().startswith(OWN_MAINTAINER):
+                        line[12:].strip().startswith(OWN_MAINTAINERS):
                     pkgs.add(pkg)
     except OSError:
         return frozenset()
