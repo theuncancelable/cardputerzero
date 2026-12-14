@@ -110,6 +110,17 @@ APPS = [
          text="Point a remote at the CardputerZero to learn its buttons (NEC, RC5, RC6, Sony or raw), "
               "save them as remotes and send them back. Imports Flipper Zero .ir files and has a scanner "
               "that decodes whatever it sees."),
+    dict(folder="steno", check="steno", glyph="flipsteno", title="Flip Steno", code="FSTN",
+         cats=["Education"], license="MIT AND GPL-2.0-only",
+         shots=["3-practice-typing", "2-practice-miss", "6-results", "7-lessons", "5-story-two-strokes"],
+         summary="Practise Typey Type's steno course with a USB steno keyboard",
+         text="All of Typey Type's lessons (fundamentals, drills, collections, stories) with their "
+              "suggested strokes and a steno diagram. Type with a steno keyboard that sends words over "
+              "USB, like an EcoSteno in word mode; the device's own keys drive the app. Words are marked "
+              "right or wrong as you type, steno undo works, and you get WPM, accuracy, results and "
+              "seen / memorised word counts saved per lesson. Stroke hints: always, after a miss or "
+              "never.\n\nLessons from Typey Type for Stenographers by Di Does Digital "
+              "(didoesdigital.com), GPL-2.0; the app's own code is MIT."),
 ]
 
 
@@ -144,7 +155,10 @@ def set_env(path, key, value):
 
 
 def main():
+    only = set(sys.argv[1:])                  # folders to write (default: every app)
     for a in APPS:
+        if only and a["folder"] not in only:
+            continue
         d = os.path.join(ROOT, "apps", a["folder"])
         env_path = os.path.join(d, "packaging", "meta.env")
         set_env(env_path, "APP_NAME", a["title"])
@@ -175,7 +189,7 @@ def main():
                 "categories": a["cats"],
                 "screenshots": shots,
                 "icon": "store/icon.png",
-                "license": "MIT",
+                "license": a.get("license", "MIT"),
                 "source_repo": REPO,
                 "author": AUTHOR,
                 "share_code": a["code"],

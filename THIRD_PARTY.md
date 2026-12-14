@@ -23,6 +23,17 @@ DejaVu Sans and DejaVu Sans Mono, used only to render previews on a Mac (the
 device has its own copy). DejaVu fonts licence (Bitstream Vera derivative,
 free to use and redistribute): https://dejavu-fonts.github.io/License.html
 
+## Steno lessons (Flip Steno, `apps/steno`): built, not included
+
+The steno course comes from Typey Type for Stenographers by Di Does Digital
+(DiDoesDigital): the lessons, words and suggested strokes in
+github.com/didoesdigital/typey-type-data, GPL-2.0. It is not in this
+repository: `apps/steno/tools/build_data.py` downloads it at a pinned commit
+and converts it (unchanged words and strokes) into `apps/steno/data/`, which is
+git-ignored. The Flip Steno package ships that converted data with its GPL-2.0
+licence and a note of the source repository and commit
+(`/usr/share/APPLaunch/apps/flipsteno/data/`). No Typey Type code is used.
+
 ## Not included
 
 - M5Stack's AppBuilder and Template: clone them into `vendor/` (see

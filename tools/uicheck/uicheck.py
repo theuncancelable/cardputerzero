@@ -77,6 +77,7 @@ APPS = {
     "network":  ("apps/nettools/src", _pv("flipnet.__main__")),
     "vault":    ("apps/vault/src", _pv("flipvault.preview")),
     "irremote": ("apps/irremote/src", _pv("flipir.preview")),
+    "steno":    ("apps/steno/src", _pv("flipsteno.preview")),
 }
 # What the deploy script of each project folder checks.
 FOLDER_APPS = {"flipkit": ["kit", "fuzz"], "a1panel": ["a1panel"], "calculator": ["calc"],
@@ -84,7 +85,7 @@ FOLDER_APPS = {"flipkit": ["kit", "fuzz"], "a1panel": ["a1panel"], "calculator":
                "musicplayer": ["tunes"], "recorder": ["recorder"], "sysmon": ["monitor"], "timer": ["timer"],
                "terminal": ["terminal"], "wiki": ["wiki"], "rsvp": ["reader"],
                "qr": ["qr"], "nettools": ["network"], "irremote": ["irremote"],
-               "vault": ["vault"]}
+               "vault": ["vault"], "steno": ["steno"]}
 
 
 # ---- fuzzing the kit's widgets --------------------------------------------------

@@ -265,6 +265,28 @@ ART = {
         '....................',
         '....................',
     ],
+    '/usr/share/APPLaunch/bin/flipsteno': [  # flipsteno
+        '....................',
+        '....................',
+        '....................',
+        '..hhhhhhhhhhhhhhho..',
+        '..osssssssssssssssd.',
+        '...dddddddddddddddd.',
+        '..hho.hho..www.hho..',
+        '..hosdhosd.wwwdhosd.',
+        '..ossdossd.wwwdossd.',
+        '...ddd.ddd..ddd.ddd.',
+        '..hho.hho..hho.hho..',
+        '..hosdhosd.hosdhosd.',
+        '..ossdossd.ossdossd.',
+        '...ddd.ddd..ddd.ddd.',
+        '.....hhho..hhho.....',
+        '.....hoosd.hoosd....',
+        '.....osssd.osssd....',
+        '......dddd..dddd....',
+        '....................',
+        '....................',
+    ],
     '/usr/share/APPLaunch/bin/flipqr': [  # flipqr
         '....................',
         '....................',
@@ -347,6 +369,7 @@ HUE = {
     '/usr/share/APPLaunch/bin/fliptimer': (170, 225, 30),  # fliptimer
     '/usr/share/APPLaunch/bin/flipnet': (70, 80, 255),  # flipnet
     '/usr/share/APPLaunch/bin/fliprsvp': (60, 215, 200),  # fliprsvp
+    '/usr/share/APPLaunch/bin/flipsteno': (165, 120, 220),  # flipsteno
     '/usr/share/APPLaunch/bin/flipqr': (230, 70, 230),  # flipqr
     '/usr/share/APPLaunch/bin/flipir': (215, 30, 70),  # flipir
     '/usr/share/APPLaunch/bin/flipvault': (215, 165, 55),  # flipvault

@@ -305,6 +305,25 @@ GLYPHS["fliprsvp"] = [           # RSVP reticle: two bars with notches round a w
     "................",
 ]
 
+GLYPHS["flipsteno"] = [          # steno keyboard: number bar, two key rows, thumb keys; one lit key
+    "................",
+    "oooooooooooooooo",
+    "oooooooooooooooo",
+    "................",
+    "ooo.ooo..www.ooo",
+    "ooo.ooo..www.ooo",
+    "ooo.ooo..www.ooo",
+    "................",
+    "ooo.ooo..ooo.ooo",
+    "ooo.ooo..ooo.ooo",
+    "ooo.ooo..ooo.ooo",
+    "................",
+    "...oooo..oooo...",
+    "...oooo..oooo...",
+    "...oooo..oooo...",
+    "................",
+]
+
 HUES = {
     "a1panel": (0, 190, 80),         # Bambu green
     "musicplayer": (255, 72, 150),   # pink
@@ -318,6 +337,7 @@ HUES = {
     "fliptimer": (170, 225, 30),     # stopwatch lime
     "flipnet": (70, 80, 255),        # radio blue
     "fliprsvp": (60, 215, 200),      # ink teal
+    "flipsteno": (165, 120, 220),    # keycap lavender
     "flipqr": (230, 70, 230),        # code magenta
     "flipir": (215, 30, 70),         # infrared crimson
     "flipvault": (215, 165, 55),     # brass lock
