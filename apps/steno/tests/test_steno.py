@@ -8,7 +8,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, os.path.join(HERE, "..", "src"))
 
 from flipsteno import diagram  # noqa: E402
-from flipsteno.course import Course, Lesson, Progress, Session, plain  # noqa: E402
+from flipsteno.course import SETTLE, Course, Lesson, Progress, Session, plain  # noqa: E402
 from flipsteno.preview import fixture_course  # noqa: E402
 
 
@@ -16,12 +16,18 @@ def lesson(words, **meta):
     return Lesson(dict({"id": "t/x", "title": "X", "cat": "Drills"}, **meta), words)
 
 
-def typed(s, text):
+def typed(s, text, settle=True):
+    """Type text; then (settle) let the burst end, as if no more keys came."""
     for ch in text:
         if ch == "\b":
             s.backspace()
         else:
             s.type(ch)
+    if settle and s.pending is not None:
+        clock = s.clock
+        s.clock = lambda: clock() + SETTLE
+        s.settle()
+        s.clock = clock
 
 
 def test_plain():
@@ -52,6 +58,29 @@ def test_session_right_and_wrong():
     assert s.done
     assert [r for _, r, _ in s.results] == [True, True, False]
     assert s.misses() == [("said,", "SAEUD/KW-BG")]
+
+
+def test_prefix_misstroke_is_a_miss():
+    s = Session(lesson([("the", "-T"), ("of", "-F")]))
+    typed(s, " there", settle=False)       # a whole wrong word that starts like the right one
+    assert s.pos == 0 and s.state() == "bad" and s.missed
+    typed(s, "\b\b\b\b\b\b the of")
+    assert s.done
+    assert [r for _, r, _ in s.results] == [False, True]
+
+
+def test_back_to_back_words_count_on_the_space():
+    s = Session(lesson([("the", "-T"), ("of", "-F"), ("and", "SKP")]))
+    typed(s, " the of", settle=False)
+    assert s.pos == 1 and s.pending is not None    # "of" waits for its burst to end
+    typed(s, " and")
+    assert s.done and all(r for _, r, _ in s.results)
+
+
+def test_space_after_words():
+    s = Session(lesson([("the", "-T"), ("of", "-F")]))
+    typed(s, "the of ", settle=False)              # engines that put the space after
+    assert s.done
 
 
 def test_session_limits_and_reps():

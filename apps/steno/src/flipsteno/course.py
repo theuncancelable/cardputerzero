@@ -24,6 +24,11 @@ DATA_DIRS = (os.environ.get("FLIPSTENO_DATA", ""), os.path.join(HERE, "..", "dat
              os.path.join(HERE, "..", "..", "data"))
 
 MEMORISED = 30          # times typed right before a word counts as memorised
+# A steno keyboard types a word as a quick burst of keys. Typed text that
+# matches the word only counts once the burst is over: this long with no more
+# keys, or the next word's space. Otherwise a misstroke that starts with the
+# word ("there" for "the") would count as right and spill into the next word.
+SETTLE = 0.15
 
 CATEGORIES = ("Fundamentals", "Drills", "Collections", "Stories")
 
@@ -142,6 +147,7 @@ class Session:
         self.t0 = None                              # first keystroke
         self.t_end = None
         self.chars = 0                              # characters of the words finished
+        self.pending = None                         # when the typed text matched the word
         self._target = None
 
     # ---- the current word ----
@@ -172,23 +178,42 @@ class Session:
 
     # ---- input ----
     def type(self, ch):
-        """A character from the steno keyboard. Returns the word finished, if any."""
+        """A character from the steno keyboard. Returns the word finished, if any
+        (a matched word finishes when the next word's space arrives, or in settle())."""
         if self.done:
             return None
+        done = None
+        if self.pending is not None and not ch.strip():
+            done = self._finish(right=not self.missed, at=self.pending)
+            if self.done:
+                return done
         if self.t0 is None:
             if not ch.strip():
-                return None                          # a leading space doesn't start the clock
+                return done                          # a leading space doesn't start the clock
             self.t0 = self.clock()
         self.typed += ch
+        self._check()
+        return done
+
+    def _check(self):
         t = plain(self.typed, self.case, self.ignore)
         if t == self.target():
-            return self._finish(right=not self.missed)
+            if self.pending is None:
+                self.pending = self.clock()
+            return
+        self.pending = None
         if t and not self.target().startswith(t):
             self.missed = True
+
+    def settle(self):
+        """Call every frame: finish a matched word once its burst is over."""
+        if self.pending is not None and self.clock() - self.pending >= SETTLE:
+            return self._finish(right=not self.missed, at=self.pending)
         return None
 
     def backspace(self):
         self.typed = self.typed[:-1]
+        self._check()
 
     def skip(self):
         """Give up on this word (it counts as a miss)."""
@@ -198,15 +223,16 @@ class Session:
             self.missed = True
             self._finish(right=False, typed=False)
 
-    def _finish(self, right, typed=True):
+    def _finish(self, right, typed=True, at=None):
         word = self.item()[0]
+        self.pending = None
         self.results.append((self.index, right, typed))
         self.chars += len(word) + 1
         self.pos += 1
         self.typed = ""
         self.missed = False
         if self.done:
-            self.t_end = self.clock()
+            self.t_end = self.clock() if at is None else at
         return word
 
     # ---- scores ----

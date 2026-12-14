@@ -139,11 +139,13 @@ class Input:
         return out
 
     def _read_steno(self, d):
-        out = []
+        out, t0, t1 = [], None, None
         try:
             for ev in d.read():
                 if ev.type != e.EV_KEY:
                     continue
+                t1 = ev.timestamp()
+                t0 = t0 or t1
                 if ev.code in SHIFT:
                     (self.shift.add if ev.value else self.shift.discard)(ev.code)
                     continue
@@ -167,6 +169,10 @@ class Input:
                 d.close()
             except OSError:
                 pass
+        if out:
+            # What the steno keyboard sent and how fast: checks SETTLE against real timing.
+            text = "".join("\u232b" if k == "steno:del" else k[6:] for k in out)
+            log.info("steno %r: %d keys in %.0f ms", text, len(out), ((t1 or 0) - (t0 or 0)) * 1000)
         return out
 
     def close(self):

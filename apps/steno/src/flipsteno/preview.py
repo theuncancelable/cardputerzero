@@ -88,6 +88,8 @@ def preview(out):
         for ch in text:
             clock[0] += dt
             app.press(Key("steno:" + ch))
+        clock[0] += 0.5                    # the burst is over: a matched word counts
+        app.update(None)
 
     app = make()
     shot("1-home", app)

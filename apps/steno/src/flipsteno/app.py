@@ -100,10 +100,12 @@ class Practice:
                 ("REDO", None, self.restart), None]
 
     def busy(self):
-        return False
+        return self.s.pending is not None            # a matched word is about to count
 
-    def ambient(self):
-        return self.s.t0 is not None and not self.s.done     # the WPM ticks over
+    def tick(self, app):
+        if self.s.settle() is not None:
+            self.peek = False
+            self._check_done(app)
 
     # ---- keys ----
     def hint(self, app):
@@ -126,6 +128,8 @@ class Practice:
             elif self.s.type(k[6:]) is not None:
                 self.peek = False
                 self._check_done(app)
+            elif self.s.pending is not None:
+                self.tick(app)                       # SETTLE may be up already
         elif k == "back":
             if self.s.results:
                 app.progress.record(self.s)
@@ -582,6 +586,11 @@ class Steno(App):
                 top.key(self, k)
             return
         super().press(k)
+
+    def update(self, st):
+        top = self.stack[-1] if self.stack else None
+        if isinstance(top, Practice):
+            top.tick(self)
 
     # ---- actions ----
     def open_lesson(self, lid, start=None):

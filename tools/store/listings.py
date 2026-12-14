@@ -111,7 +111,7 @@ APPS = [
               "save them as remotes and send them back. Imports Flipper Zero .ir files and has a scanner "
               "that decodes whatever it sees."),
     dict(folder="steno", check="steno", glyph="flipsteno", title="Flip Steno", code="FSTN",
-         cats=["Education"], license="MIT AND GPL-2.0-only",
+         cats=["Education"], license="GPL-2.0-only", perms=dict(additional_hardware=True),
          shots=["3-practice-typing", "2-practice-miss", "6-results", "7-lessons", "5-story-two-strokes"],
          summary="Practise Typey Type's steno course with a USB steno keyboard",
          text="All of Typey Type's lessons (fundamentals, drills, collections, stories) with their "

@@ -18,8 +18,11 @@ types into the practice field.
   works (rescanned every 3 s).
 - **Matching** (like Typey Type's defaults): spaces ignored, case-insensitive
   (a setting), simple typography (curly quotes, dashes, ellipses, accents). A
-  word is done the moment the typed text matches it, and missed as soon as the
-  typed text stops being the start of it.
+  word is missed as soon as the typed text stops being the start of it. Typed
+  text that matches counts once the keyboard's burst is over (`course.SETTLE`,
+  0.15 s, or the next word's space), so a misstroke that starts with the word
+  ("there" for "the") is a miss, not a right word plus junk. Each burst is
+  logged to `~/.cache/flipsteno/flipsteno.log` with its timing.
 - **Practice:** 45 words at a time, each set three times (settings: 15/45/100/all,
   1/3/5; stories run once). Stroke hints always, after a miss, or never; the HINT
   soft key shows them anyway. The diagram is drawn from the outline (Plover

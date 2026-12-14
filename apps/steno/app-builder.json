@@ -18,7 +18,7 @@
       "store/screenshots/5-story-two-strokes.png"
     ],
     "icon": "store/icon.png",
-    "license": "MIT AND GPL-2.0-only",
+    "license": "GPL-2.0-only",
     "source_repo": "https://github.com/theuncancelable/cardputerzero",
     "author": {
       "github": "theuncancelable",
@@ -30,7 +30,7 @@
       "microphone": false,
       "imu": false,
       "network": false,
-      "additional_hardware": false,
+      "additional_hardware": true,
       "background_service": false,
       "external_display": false
     }
