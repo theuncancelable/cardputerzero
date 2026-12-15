@@ -23,6 +23,24 @@ if [ "$(tty 2>/dev/null)" = /dev/tty1 ] && [ -x /usr/share/APPLaunch/bin/fliplau
 fi
 PROF
 
+# The board can't cut its own power: after a power-off it stays on, backlight
+# fully lit, until the switch is slid off. Leave a "powered off" picture on the
+# LCD as the very last step (system-shutdown hooks run after every service has
+# stopped; the home screen clears the screen as it stops).
+PYTHONPATH=src python3 -m fliplaunch.offscreen "$APP/poweroff.fb"
+mkdir -p "$STAGE/usr/lib/systemd/system-shutdown"
+cat > "$STAGE/usr/lib/systemd/system-shutdown/fliplaunch-off" <<'HOOK'
+#!/bin/sh
+# fliplaunch: show "POWERED OFF / slide the switch" on the LCD before power-off.
+[ "$1" = poweroff ] || exit 0
+img=/usr/share/APPLaunch/apps/fliplaunch/poweroff.fb
+fb=$(readlink -f /dev/fb_lcd 2>/dev/null)
+[ -e "$fb" ] || fb=/dev/fb0
+[ -f "$img" ] && cat "$img" > "$fb" 2>/dev/null
+exit 0
+HOOK
+chmod 0755 "$STAGE/usr/lib/systemd/system-shutdown/fliplaunch-off"
+
 # Auto power-off (fliplaunch.autooff): a user service, on for every login.
 mkdir -p "$STAGE/usr/lib/systemd/user/default.target.wants"
 cat > "$STAGE/usr/lib/systemd/user/fliplaunch-autooff.service" <<UNIT

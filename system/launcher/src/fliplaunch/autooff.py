@@ -3,7 +3,11 @@
     python3 -B -m fliplaunch.autooff      (a systemd user service, fliplaunch-autooff)
 
 The board has no suspend, so "asleep" still draws ~260 mA and a forgotten
-device runs flat in about six hours. This powers it off cleanly after
+device runs flat in about six hours. Nor can it cut its own power: after a
+power-off it stays on (backlight fully lit) until the switch is slid off, but
+halted it draws ~145 mA (measured 2026-12-15), about twice as long a run.
+The shutdown hook fliplaunch-off leaves a "POWERED OFF" picture on the LCD.
+This powers it off cleanly after
 AUTO OFF minutes (launcher Settings; ~/.config/fliplaunch/config.json key
 "auto_off", 0 = never) with no key pressed on any keyboard, unless it's busy:
 
@@ -169,7 +173,8 @@ def _stat_mtime(path):
 
 
 def power_off(why):
-    log.warning("powering off: %s", why)
+    pct, status = battery()
+    log.warning("powering off: %s (battery %s%%, %s)", why, pct, status)
     rc = subprocess.call(["systemctl", "poweroff"])
     if rc != 0:
         subprocess.call(["sudo", "-n", "systemctl", "poweroff"])
