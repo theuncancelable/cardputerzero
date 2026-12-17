@@ -71,7 +71,7 @@ HEAD_LINE = 8              # under the header: a line that fills with progress
 WORD = (10, 30)            # the current word (big) and the next ones
 TYPED = (30, 40)           # what the steno keyboard typed
 NATIVE = (WORD[0], TYPED[1])   # rows drawn at native resolution
-HINT_Y = 42                # the strokes: diagram and outline
+HINT_Y = 41                # the strokes: diagram and outline
 WORD_SIZES = (30, 26, 22, 18, 15, 12)
 
 
@@ -238,12 +238,15 @@ class Practice:
             c.text(0, HINT_Y + 4, fit(outline, W), ORANGE, scale=2 if text_width(outline, 2) <= W else 1)
             return
         w, h = diagram.size(False)
-        fit_all = (W + 6) // (w + 6)
-        shown = ks if len(ks) <= fit_all else ks[:max(1, (W - 14 + 6) // (w + 6))]
+        step = w + diagram.GAP
+        fit_all = (W + diagram.GAP) // step
+        shown = ks if len(ks) <= fit_all else ks[:max(1, (W - 14 + diagram.GAP) // step)]
         for i, k in enumerate(shown):
-            diagram.draw(c, i * (w + 6), HINT_Y, k)
+            diagram.draw(c, i * step, HINT_Y, k)
+            if i:                                  # a stroke boundary, like the "/"
+                c.vline(i * step - diagram.GAP // 2, HINT_Y + 2, h - 4, DIM)
         if len(shown) < len(ks):
-            c.text(len(shown) * (w + 6), HINT_Y + 7, "+%d" % (len(ks) - len(shown)), MID)
+            c.text(len(shown) * step, HINT_Y + 6, "+%d" % (len(ks) - len(shown)), MID)
         c.text(0, HINT_Y + h + 1, fit(outline, W), ORANGE)
 
 

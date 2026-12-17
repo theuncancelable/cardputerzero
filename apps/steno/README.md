@@ -26,7 +26,10 @@ types into the practice field.
 - **Practice:** 45 words at a time, each set three times (settings: 15/45/100/all,
   1/3/5; stories run once). Stroke hints always, after a miss, or never; the HINT
   soft key shows them anyway. The diagram is drawn from the outline (Plover
-  notation); one stroke gets a lettered diagram.
+  notation) on the EcoSteno's own layout (two halves, a 4-segment number bar,
+  split S-, four star keys, thumbs under the inner columns; from Nolltronics'
+  layer diagram and the noll/ecosteno QMK keymap). One stroke gets a lettered
+  diagram.
 - **Progress:** `~/.local/share/flipsteno/progress.json`. Words typed right 1-29
   times are *seen*, 30+ *memorised* (Typey Type's thresholds). Each lesson keeps
   where it's up to, its best WPM and accuracy, and whether it's been finished.
