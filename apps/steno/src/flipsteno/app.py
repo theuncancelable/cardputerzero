@@ -195,39 +195,33 @@ class Practice:
             i += 1
 
     def _draw_hint(self, d, y, h, outline):
-        """The Lapwing outline and a diagram of each stroke on the EcoSteno's
-        layout: one stroke big with its letters, the outline in the free corner
-        beside the thumb keys; more strokes small, two at a time, the outline
-        under them (native px: y, h the area's rows)."""
+        """A diagram of each stroke of the Lapwing outline on the EcoSteno's
+        layout, no outline text: one stroke big with its letters, more small,
+        two at a time and "+N" for the rest (native px: y, h the area's rows)."""
         x0, full = 4, W * SCALE - 4
         ks = diagram.strokes(outline)
         if not ks:
-            text = outline or "No Lapwing outline"
-            diagram.draw_outline(d, x0, y, full - x0, h, text, color=ORANGE if outline else DIM)
+            # No Lapwing outline, or one that isn't steno keys: say so instead.
+            diagram.draw_outline(d, x0, y, full - x0, h, outline or "No Lapwing outline",
+                                 color=ORANGE if outline else DIM)
             return
         if len(ks) == 1:
             bw, bh = diagram.size(True)
-            dx, dy = x0 + (full - x0 - bw) // 2, y + (h - bh) // 2
-            diagram.draw(d, dx, dy, ks[0], big=True)
-            cx, cy, cw, ch = diagram.corner(True)
-            diagram.draw_outline(d, dx + cx, dy + cy, cw, ch, outline, sizes=(20, 18, 16, 14, 12, 11))
+            diagram.draw(d, x0 + (full - x0 - bw) // 2, y + (h - bh) // 2, ks[0], big=True)
             return
         w, sh = diagram.size(False)
         gap = 14
         step = w + gap
         shown = ks[:max(1, (full - x0 + gap) // step)]
+        top = y + (h - sh) // 2
         for i, k in enumerate(shown):
-            diagram.draw(d, x0 + i * step, y, k)
+            diagram.draw(d, x0 + i * step, top, k)
             if i:                                  # a stroke boundary, like the "/"
                 lx = x0 + i * step - gap // 2
-                d.line((lx, y + 4, lx, y + sh - 4), fill=DIM)
-        ty, th = y + sh + 2, h - sh - 2
-        more = ""
+                d.line((lx, top + 4, lx, top + sh - 4), fill=DIM)
         if len(shown) < len(ks):
-            more = "+%d" % (len(ks) - len(shown))
-            d.text((full, ty + th / 2), more, font=font(14, True), fill=MID, anchor="rm")
-        diagram.draw_outline(d, x0, ty, full - x0 - (length(font(14, True), more) + 8 if more else 0),
-                             th, outline, sizes=(18, 16, 14, 12, 11))
+            d.text((full, y + h - 2), "+%d" % (len(ks) - len(shown)), font=font(14, True),
+                   fill=MID, anchor="rd")
 
 
 class Results:
@@ -268,12 +262,27 @@ class Results:
         if k == "back":
             app.pop()
         elif k in ("up", "down"):
-            n = len(self.s.misses())
-            self.top = max(0, min(max(0, n - 3), self.top + (1 if k == "down" else -1)))
+            n = len(self.miss_lines())
+            self.top = max(0, min(max(0, n - 2), self.top + (1 if k == "down" else -1)))
         elif k.startswith("steno:"):
             pass
         elif k != "other":
             app.overlay.show("FN+H FOR HELP", 2)
+
+    def miss_lines(self):
+        """The missed words, wrapped to the screen's width."""
+        lines, cur = [], ""
+        for w, _ in self.s.misses():
+            w = simple(w)
+            test = (cur + "  " + w) if cur else w
+            if cur and text_width(test, 1, True) > W:
+                lines.append(cur)
+                cur = w
+            else:
+                cur = test
+        if cur:
+            lines.append(cur)
+        return lines
 
     def draw(self, app, c, st):
         s = self.s
@@ -299,14 +308,12 @@ class Results:
         if not misses:
             c.text(W // 2, 55, "NO MISSES", GREEN, align="center")
             return
-        rows = misses[self.top:self.top + 3]
-        for n, (w, stroke) in enumerate(rows):
-            y = 49 + n * 8
-            c.text(0, y, fit(simple(w), W // 2 - 4, keep_case=True), WHITE, keep_case=True)
-            c.text(W, y, fit(stroke, W // 2 - 4), ORANGE, align="right")
-        if len(misses) > 3:
-            more = "%d-%d/%d" % (self.top + 1, self.top + len(rows), len(misses))
-            c.text(W // 2, 49, more, DIM, align="center")
+        c.text(0, 49, "MISSED", MID)
+        lines = self.miss_lines()
+        for n, line in enumerate(lines[self.top:self.top + 2]):
+            c.text(0, 57 + n * 8, fit(line, W, keep_case=True), WHITE, keep_case=True)
+        if len(lines) > 2:
+            c.text(W, 49, "%d/%d" % (min(self.top + 2, len(lines)), len(lines)), DIM, align="right")
 
 
 # ---- browsing ------------------------------------------------------------------

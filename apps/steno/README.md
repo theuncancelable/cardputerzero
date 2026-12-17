@@ -38,11 +38,12 @@ types into the practice field.
   1/3/5; stories run once). Stroke hints always, after a miss, or never; the HINT
   soft key shows them anyway. The diagram is drawn from the outline (Plover
   notation) on the EcoSteno's own layout (two halves, a 4-segment number bar,
-  split S-, four star keys, the vowel keys half a key out from the inner
+  the top-left S key remapped to # as on the user's board, four star keys, the
+  vowel keys half a key out from the inner
   columns; from Nolltronics' layer diagram, the noll/ecosteno QMK keymap and the
-  board), at the panel's native resolution: square keys, DejaVu letters. One stroke
-  gets a big lettered diagram with the outline beside the thumb keys; more get
-  small ones, two at a time.
+  board), at the panel's native resolution: square keys, DejaVu letters. No outline
+  text: one stroke gets a big lettered diagram, more get small ones, two at a
+  time. The results list the missed words.
 - **Progress:** `~/.local/share/flipsteno/progress.json`. Words typed right 1-29
   times are *seen*, 30+ *memorised* (Typey Type's thresholds). Each lesson keeps
   where it's up to, its best WPM and accuracy, and whether it's been finished.

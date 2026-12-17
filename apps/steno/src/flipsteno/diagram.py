@@ -8,11 +8,13 @@ two keys wide; a split S- and four star keys; the mode / symbol keys on the far
 left aren't steno keys and are drawn dark, for the shape.
 
        [ #  ][ #  ]                  [ #  ][ #  ]
-    [ ][S][T][P][H][*]            [*][F][P][L][T][D]
+    [ ][#][T][P][H][*]            [*][F][P][L][T][D]
     [ ][S][K][W][R][*]            [*][R][B][G][S][Z]
               [A][O]                [E][U]
 
-A key on the board twice (S-, *, #) lights everywhere it is: any of them does it.
+On this user's board the top-left S key is remapped to the number key, so
+S- is only the bottom one. A key on the board more than once (*, #) lights
+everywhere it is: any of them does it.
 
 Drawn with PIL at the panel's native resolution (not the 2x pixel canvas):
 square keys, DejaVu letters, 1-bit, palette colours only.
@@ -32,7 +34,8 @@ L, R = 0, 1
 # Left columns: 0 mode/symbol, 1 S, 2 T K, 3 P W, 4 H R, 5 *. Right: 0 *, 1 F R ... 5 D Z.
 KEYS = [
     (0, L, 1, NUM, 2), (0, L, 3, NUM, 2), (0, R, 1, NUM, 2), (0, R, 3, NUM, 2),
-    (None, L, 0, TOP, 1), (1, L, 1, TOP, 1), (2, L, 2, TOP, 1), (4, L, 3, TOP, 1),
+    # The user's board: the top-left S key is remapped to the number key (#).
+    (None, L, 0, TOP, 1), (0, L, 1, TOP, 1), (2, L, 2, TOP, 1), (4, L, 3, TOP, 1),
     (6, L, 4, TOP, 1), (10, L, 5, TOP, 1),
     (None, L, 0, BOTTOM, 1), (1, L, 1, BOTTOM, 1), (3, L, 2, BOTTOM, 1), (5, L, 3, BOTTOM, 1),
     (7, L, 4, BOTTOM, 1), (10, L, 5, BOTTOM, 1),
@@ -47,7 +50,7 @@ KEYS = [
 # Sizes in native px: key width and height, gap, number-bar height, the mode
 # column's width, the gap between the halves, letter size.
 BIG = dict(kw=22, kh=22, gap=3, nh=10, mode=8, mid=12, text=16)
-SMALL = dict(kw=9, kh=14, gap=2, nh=6, mode=4, mid=6, text=0)
+SMALL = dict(kw=9, kh=20, gap=2, nh=8, mode=4, mid=6, text=0)
 
 
 def parse(stroke):
@@ -120,14 +123,6 @@ def draw(d, x, y, keys, big=False):
             ch = ORDER[k]
             d.text((kx + kw / 2, ky + kh / 2 + 1), ch, font=f, fill=BLACK if on else MID,
                    anchor="mm")
-
-
-def corner(big=True):
-    """(x, y, w, h) of the free space beside the right thumb keys, under the
-    right half: where the outline goes (native px, from the diagram's top-left)."""
-    g = BIG if big else SMALL
-    x = int(_x(g, R, 2.5)) + 6
-    return x, _y(g, THUMB), size(big)[0] - x, g["kh"]
 
 
 def draw_outline(d, x, y, w, h, outline, sizes=(26, 22, 18, 15, 13, 11), color=ORANGE):
