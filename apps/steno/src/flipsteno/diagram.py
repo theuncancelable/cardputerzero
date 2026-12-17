@@ -15,7 +15,7 @@ left aren't steno keys and are drawn dark, for the shape.
 A key on the board twice (S-, *, #) lights everywhere it is: any of them does it.
 
 Drawn with PIL at the panel's native resolution (not the 2x pixel canvas):
-rounded keys, DejaVu letters, 1-bit, palette colours only.
+square keys, DejaVu letters, 1-bit, palette colours only.
 """
 
 from flipkit.gfx import BLACK, DROP, KEY, KEY_HI, MID, ORANGE
@@ -45,9 +45,9 @@ KEYS = [
 ]
 
 # Sizes in native px: key width and height, gap, number-bar height, the mode
-# column's width, the gap between the halves, corner radius, letter size.
-BIG = dict(kw=16, kh=17, gap=2, nh=8, mode=6, mid=10, r=3, text=12)
-SMALL = dict(kw=8, kh=8, gap=2, nh=5, mode=4, mid=6, r=2, text=0)
+# column's width, the gap between the halves, letter size.
+BIG = dict(kw=22, kh=22, gap=3, nh=10, mode=8, mid=12, text=16)
+SMALL = dict(kw=9, kh=14, gap=2, nh=6, mode=4, mid=6, text=0)
 
 
 def parse(stroke):
@@ -112,14 +112,22 @@ def draw(d, x, y, keys, big=False):
         kh = g["nh"] if row == NUM else g["kh"]
         on = k is not None and k in keys
         if k is None:
-            d.rounded_rectangle((kx, ky, kx + kw - 1, ky + kh - 1), radius=1, fill=DROP)
+            d.rectangle((kx, ky, kx + kw - 1, ky + kh - 1), fill=DROP)
             continue
-        d.rounded_rectangle((kx, ky, kx + kw - 1, ky + kh - 1), radius=g["r"],
-                            fill=ORANGE if on else KEY, outline=None if on else KEY_HI)
+        d.rectangle((kx, ky, kx + kw - 1, ky + kh - 1), fill=ORANGE if on else KEY,
+                    outline=None if on else KEY_HI)
         if f and row != NUM:
             ch = ORDER[k]
             d.text((kx + kw / 2, ky + kh / 2 + 1), ch, font=f, fill=BLACK if on else MID,
                    anchor="mm")
+
+
+def corner(big=True):
+    """(x, y, w, h) of the free space beside the right thumb keys, under the
+    right half: where the outline goes (native px, from the diagram's top-left)."""
+    g = BIG if big else SMALL
+    x = int(_x(g, R, 2.5)) + 6
+    return x, _y(g, THUMB), size(big)[0] - x, g["kh"]
 
 
 def draw_outline(d, x, y, w, h, outline, sizes=(26, 22, 18, 15, 13, 11), color=ORANGE):

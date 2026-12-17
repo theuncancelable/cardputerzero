@@ -6,11 +6,13 @@ the list wins a stroke defined twice):
     lapwing-commands, lapwing-numbers, lapwing-uk-additions,
     lapwing-proper-nouns, lapwing-base
 
-Emily's symbols is above those in the list; its table is read (with ast,
-nothing run) and a Lapwing stroke it claims (SKWH...) isn't offered, since it
-would type a symbol. Emily's modifiers and Abby's left-hand modifiers only make
-key combinations, never lesson text. Jeff phrasing is a program; it isn't run
-here, so its phrase strokes aren't offered (Lapwing's own phrase briefs are).
+Above those in the list: Jeff phrasing and Emily's symbols. Jeff phrasing is
+a program: its pinned jeff-phrasing.py (it only imports re) is loaded, its
+reverse lookup offers one-stroke phrases, and a Lapwing stroke it claims isn't
+offered, since it would type Jeff's phrase. Emily's symbols' table is read with
+ast (nothing run), and its strokes (SKWH...) likewise win over Lapwing's.
+Emily's modifiers and Abby's left-hand modifiers only make key combinations,
+never lesson text.
 
 A word that isn't in the dictionaries is built the way Lapwing would write
 it: punctuation and quotes as their own strokes, a capital as KPA (cap next
@@ -19,6 +21,7 @@ fingerspelled as the last resort.
 """
 
 import ast
+import importlib.util
 import json
 import os
 import urllib.request
@@ -48,7 +51,7 @@ def fetch(cache):
     """The dictionaries and licence at COMMIT, in cache/ (downloaded once)."""
     folder = os.path.join(cache, "lapwing-" + COMMIT[:12])
     os.makedirs(folder, exist_ok=True)
-    for fn in [d + ".json" for d in DICTS] + ["emily-symbols.py", "LICENSE"]:
+    for fn in [d + ".json" for d in DICTS] + ["emily-symbols.py", "jeff-phrasing.py", "LICENSE"]:
         path = os.path.join(folder, fn)
         if os.path.exists(path):
             continue
@@ -87,6 +90,14 @@ def emily_symbols(path):
     return out
 
 
+def load_jeff(path):
+    """Jeff phrasing's own module, from the pinned download (imports only re)."""
+    spec = importlib.util.spec_from_file_location("jeff_phrasing", path)
+    mod = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(mod)
+    return mod
+
+
 class Lapwing:
     def __init__(self, folder):
         merged = {}
@@ -94,9 +105,10 @@ class Lapwing:
             with open(os.path.join(folder, name + ".json"), encoding="utf-8") as f:
                 merged.update(json.load(f))
         self.emily = emily_symbols(os.path.join(folder, "emily-symbols.py"))
+        self.jeff = load_jeff(os.path.join(folder, "jeff-phrasing.py"))
         rev = defaultdict(list)
         for stroke, text in merged.items():
-            if not any(s.startswith("SKWH") for s in stroke.split("/")):   # Emily's first
+            if not any(self._claimed(s) for s in stroke.split("/")):   # theirs come first
                 rev[text].append(stroke)
         # Glued numbers ({&10}, {^ ^}{&10}) also stand for the plain digits.
         for text, strokes in list(rev.items()):
@@ -121,6 +133,15 @@ class Lapwing:
                 self.letters[text[5]] = stroke
             elif text.startswith("{&") and len(text) == 4:           # {&A}
                 self.letters.setdefault(text[2], stroke)
+
+    def _claimed(self, stroke):
+        """Does Emily's symbols or Jeff phrasing take this stroke before Lapwing?"""
+        if stroke.startswith("SKWH"):
+            return True
+        try:
+            return bool(self.jeff.lookup([stroke]))
+        except Exception:                         # noqa: BLE001 - KeyError: not a phrase
+            return False
 
     def word(self, w, depth=0):
         """The outline for one word (maybe with punctuation round it), or None."""
@@ -244,8 +265,14 @@ class Lapwing:
     def outline(self, text):
         """The outline for a lesson item (a word or a phrase), or "" if there's none."""
         text = text.translate(TYPO).strip()
-        if text in self.best:
-            return self.best[text]
+        found = [self.best[text]] if text in self.best else []
+        if " " in text:                           # a phrase: Jeff phrasing may write it in one
+            try:
+                found += ["/".join(r) for r in self.jeff.reverse_lookup(text)]
+            except Exception:                     # noqa: BLE001 - its lookup, not ours
+                pass
+        if found:
+            return min(found, key=_rank)
         parts = [self.word(t) for t in text.split()]
         if parts and all(parts):
             return "/".join(parts)

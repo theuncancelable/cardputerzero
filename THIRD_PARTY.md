@@ -29,13 +29,14 @@ The steno course comes from Typey Type for Stenographers by Di Does Digital
 (DiDoesDigital): the lessons and their words in
 github.com/didoesdigital/typey-type-data, GPL-2.0. The stroke hints come from
 the Lapwing theory dictionaries by Aerick (github.com/aerickt/plover-lapwing-aio:
-the Lapwing JSON dictionaries and Emily's symbols table), MIT. Neither is in
+the Lapwing JSON dictionaries, Emily's symbols table and Jeff phrasing), MIT. Neither is in
 this repository: `apps/steno/tools/build_data.py` downloads both at pinned
 commits and writes the lesson words with their Lapwing outlines into
 `apps/steno/data/`, which is git-ignored. The Flip Steno package ships that
 data with both licences and a note of the source repositories and commits
-(`/usr/share/APPLaunch/apps/flipsteno/data/`). No Typey Type code is used, and
-no dictionary code is run (Emily's symbols table is read with `ast`).
+(`/usr/share/APPLaunch/apps/flipsteno/data/`). No Typey Type code is used.
+Of the dictionaries' code, only `jeff-phrasing.py` is loaded, at build time on
+the Mac, for its reverse lookup; nothing of it is shipped or run on the device.
 
 ## Not included
 

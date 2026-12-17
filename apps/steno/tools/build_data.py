@@ -154,7 +154,7 @@ def build(src):
                 "in https://github.com/theuncancelable/cardputerzero\n\n"
                 "Stroke hints: Lapwing theory, looked up in the Lapwing dictionaries by Aerick\n"
                 "(https://github.com/%s at commit %s), MIT licence\n"
-                "(see LICENSE-lapwing), and Emily's symbols.\n"
+                "(see LICENSE-lapwing), with Emily's symbols and Jeff phrasing.\n"
                 % (REPO, COMMIT, lapwing.REPO, lapwing.COMMIT))
     shutil.rmtree(OUT, ignore_errors=True)
     os.replace(tmp, OUT)

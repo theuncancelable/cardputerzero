@@ -43,10 +43,10 @@ def pct(x):
 # Layout in canvas px (the panel shows them 2x). The canvas's usable height is
 # AH() (71): a header line, the word, what's typed, then the strokes.
 HEAD_LINE = 8              # under the header: a line that fills with progress
-WORD = (10, 34)            # the current word (big, coloured as it's typed) and the next ones
+WORD = (10, 26)            # the current word (coloured as it's typed) and the next ones
 NATIVE = WORD[0]           # from here down to the soft keys: drawn at native resolution
-HINT_Y = 36                # the strokes: diagram and outline
-WORD_SIZES = (34, 30, 26, 22, 18, 15, 12)
+HINT_Y = 27                # the strokes: the diagram as big as fits, and the outline
+WORD_SIZES = (22, 18, 15, 12)
 
 
 class Practice:
@@ -146,7 +146,7 @@ class Practice:
         img = Image.new("RGB", (W * SCALE, (AH() - y0) * SCALE), BLACK)
         d = ImageDraw.Draw(img)
         d.fontmode = "1"
-        self._draw_words(d, (WORD[1] - y0) * SCALE - 10)
+        self._draw_words(d, (WORD[1] - y0) * SCALE - 7)
         hy, hh = (HINT_Y - y0) * SCALE, (AH() - HINT_Y) * SCALE
         outline = s.item()[1]
         if self.show_hint(app):
@@ -183,8 +183,8 @@ class Practice:
             caret_x = x
         top = base - int(fb.size * 0.78)
         d.rectangle((caret_x - 1, top, caret_x, base + 3), fill=ORANGE)
-        x += 16
-        f = font(16)
+        x += 14
+        f = font(14)
         i = 1
         while x < maxw:
             nxt = s.item(i)
@@ -196,8 +196,9 @@ class Practice:
 
     def _draw_hint(self, d, y, h, outline):
         """The Lapwing outline and a diagram of each stroke on the EcoSteno's
-        layout: one stroke big with its letters and the outline beside it, more
-        small with the outline underneath (native px: y, h the area's rows)."""
+        layout: one stroke big with its letters, the outline in the free corner
+        beside the thumb keys; more strokes small, two at a time, the outline
+        under them (native px: y, h the area's rows)."""
         x0, full = 4, W * SCALE - 4
         ks = diagram.strokes(outline)
         if not ks:
@@ -206,25 +207,27 @@ class Practice:
             return
         if len(ks) == 1:
             bw, bh = diagram.size(True)
-            diagram.draw(d, x0, y + (h - bh) // 2, ks[0], big=True)
-            x = x0 + bw + 12
-            diagram.draw_outline(d, x, y, full - x, h, outline)
+            dx, dy = x0 + (full - x0 - bw) // 2, y + (h - bh) // 2
+            diagram.draw(d, dx, dy, ks[0], big=True)
+            cx, cy, cw, ch = diagram.corner(True)
+            diagram.draw_outline(d, dx + cx, dy + cy, cw, ch, outline, sizes=(20, 18, 16, 14, 12, 11))
             return
         w, sh = diagram.size(False)
-        gap = 18
+        gap = 14
         step = w + gap
-        fit_all = (full - x0 + gap) // step
-        shown = ks if len(ks) <= fit_all else ks[:max(1, (full - x0 - 26 + gap) // step)]
+        shown = ks[:max(1, (full - x0 + gap) // step)]
         for i, k in enumerate(shown):
             diagram.draw(d, x0 + i * step, y, k)
             if i:                                  # a stroke boundary, like the "/"
                 lx = x0 + i * step - gap // 2
                 d.line((lx, y + 4, lx, y + sh - 4), fill=DIM)
+        ty, th = y + sh + 2, h - sh - 2
+        more = ""
         if len(shown) < len(ks):
-            d.text((x0 + len(shown) * step, y + sh // 2), "+%d" % (len(ks) - len(shown)),
-                   font=font(15, True), fill=MID, anchor="lm")
-        diagram.draw_outline(d, x0, y + sh + 2, full - x0, h - sh - 2, outline,
-                             sizes=(16, 14, 12, 11))
+            more = "+%d" % (len(ks) - len(shown))
+            d.text((full, ty + th / 2), more, font=font(14, True), fill=MID, anchor="rm")
+        diagram.draw_outline(d, x0, ty, full - x0 - (length(font(14, True), more) + 8 if more else 0),
+                             th, outline, sizes=(18, 16, 14, 12, 11))
 
 
 class Results:

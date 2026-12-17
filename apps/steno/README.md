@@ -19,8 +19,10 @@ types into the practice field.
   aren't offered from Lapwing). A word not in them is built as Lapwing writes it:
   punctuation and quotes as their own strokes, KPA for a capital, prefix and
   suffix strokes, hyphen and dash strokes, glued numbers, fingerspelling last.
-  About 0.2% of the words have none ("No Lapwing outline"). Jeff phrasing is a
-  program and isn't run, so its phrase strokes aren't offered.
+  About 0.2% of the words have none ("No Lapwing outline"). Jeff phrasing (its
+  pinned jeff-phrasing.py, loaded at build time; it only imports re) offers
+  one-stroke phrases through its own reverse lookup, and a Lapwing stroke it or
+  Emily's symbols claims isn't offered.
 - **Steno keyboard:** any input device named like a steno keyboard
   (`stenoinput.STENO_NAMES`), or any USB keyboard with letter keys. It's grabbed
   and read without the kit's key map, so its letters never move the UI. Hot-plug
@@ -38,8 +40,9 @@ types into the practice field.
   notation) on the EcoSteno's own layout (two halves, a 4-segment number bar,
   split S-, four star keys, the vowel keys half a key out from the inner
   columns; from Nolltronics' layer diagram, the noll/ecosteno QMK keymap and the
-  board), at the panel's native resolution with DejaVu letters. One stroke gets
-  a big lettered diagram, more get small ones.
+  board), at the panel's native resolution: square keys, DejaVu letters. One stroke
+  gets a big lettered diagram with the outline beside the thumb keys; more get
+  small ones, two at a time.
 - **Progress:** `~/.local/share/flipsteno/progress.json`. Words typed right 1-29
   times are *seen*, 30+ *memorised* (Typey Type's thresholds). Each lesson keeps
   where it's up to, its best WPM and accuracy, and whether it's been finished.
