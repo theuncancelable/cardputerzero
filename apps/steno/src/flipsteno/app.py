@@ -19,7 +19,7 @@ from flipkit.gfx import (BLACK, DIM, DROP, GREEN, KEY, MID, ORANGE, RED, SCALE, 
 from flipkit.ui import AH, App, Confirm, ListScreen
 
 from . import diagram
-from .course import MEMORISED, Session
+from .course import MEMORISED, Session, simple
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 FONT_DIRS = (os.environ.get("FLIPSTENO_FONTS", ""), "/usr/share/fonts/truetype/dejavu",
@@ -65,16 +65,18 @@ def pct(x):
 
 # ---- practice ------------------------------------------------------------------
 
-# Layout in canvas px (the panel shows them 2x).
-WORD_Y = (9, 21)           # the material line
-FIELD = (None, 22, 11)     # typed text: (unused, y, height)
-NATIVE = (9, 34)           # rows drawn at native resolution
-HINT_Y = 36                # the outline; the diagram under it
+# Layout in canvas px (the panel shows them 2x). The canvas's usable height is
+# AH() (71): a header line, the word, what's typed, then the strokes.
+HEAD_LINE = 8              # under the header: a line that fills with progress
+WORD = (10, 30)            # the current word (big) and the next ones
+TYPED = (30, 40)           # what the steno keyboard typed
+NATIVE = (WORD[0], TYPED[1])   # rows drawn at native resolution
+HINT_Y = 42                # the strokes: diagram and outline
+WORD_SIZES = (30, 26, 22, 18, 15, 12)
 
 
 class Practice:
     modal = False
-    TITLE = "PRACTICE"
     HELP = (("STENO", "TYPE THE WORD SHOWN"),
             ("UNDO", "STENO UNDO WORKS"),
             ("5", "SHOW THE STROKES"),
@@ -148,117 +150,107 @@ class Practice:
         mode = app.settings["hints"]
         return self.peek or mode == "always" or (mode == "miss" and self.s.missed)
 
+    @property
+    def TITLE(self):
+        return simple(self.lesson.title).upper()   # Fn+H shows which lesson this is
+
     def draw(self, app, c, st):
         s = self.s
         if s.done:
             return
-        # Header: where we are, and the scores.
+        # Header: how far through, the scores; under it a line that fills up.
         c.text(0, 0, "%d/%d" % (s.pos + 1, len(s.order)), MID)
-        right = ""
         if app.settings["scores"]:
-            right = "%d WPM %s" % (s.wpm(), pct(s.accuracy()))
-            c.text(W, 0, right, MID, align="right")
-        left = text_width("%d/%d" % (s.pos + 1, len(s.order))) + 6
-        room = W - left - (text_width(right) + 6 if right else 0)
-        c.text(left, 0, fit(self.lesson.title, room, keep_case=True), DIM, keep_case=True)
+            c.text(W, 0, "%d WPM  %s" % (s.wpm(), pct(s.accuracy())), MID, align="right")
+        c.hline(0, HEAD_LINE, W, DROP)
+        c.hline(0, HEAD_LINE, int(round(W * s.pos / max(1, len(s.order)))), ORANGE)
 
         # Native layer: the words, the typed text.
         y0, y1 = NATIVE
         img = Image.new("RGB", (W * SCALE, (y1 - y0) * SCALE), BLACK)
         d = ImageDraw.Draw(img)
         d.fontmode = "1"
-        self._draw_words(d, (WORD_Y[1] - y0) * SCALE - 6)
-        self._draw_field(app, d, (FIELD[1] - y0) * SCALE)
+        self._draw_words(d, (WORD[1] - y0) * SCALE - 8)
+        self._draw_typed(app, d, (TYPED[0] - y0) * SCALE, (TYPED[1] - TYPED[0]) * SCALE)
         c.photo = (img, (0, y0 * SCALE))
         c.photo_real = False                     # palette colours: the theme remaps them
         c.over = []
 
         # The strokes.
-        word, outline = s.item()
+        outline = s.item()[1]
         if self.show_hint(app):
             self._draw_hint(c, outline)
         elif app.settings["hints"] == "miss":
-            c.text(W // 2, HINT_Y + 10, "STROKES SHOW ON A MISS", DIM, align="center")
+            c.text(W // 2, HINT_Y + 10, "STROKES SHOW ON A MISS", DROP, align="center")
 
     def _draw_words(self, d, base):
-        s, x, maxw = self.s, 4, W * SCALE - 4
+        """The current word as big as fits, the next ones after it, smaller."""
+        s, x, maxw = self.s, 6, W * SCALE - 6
         cur = s.item()[0]
-        for size in (22, 18, 15, 12):
+        for size in WORD_SIZES:
             fb = font(size, True)
             if length(fb, cur) <= maxw - x:
                 break
         d.text((x, base), cur, font=fb, fill=WHITE, anchor="ls")
-        x += length(fb, cur) + length(fb, "  ")
-        f = font(min(size, 18))
+        x += length(fb, cur) + 14
+        f = font(16)
         i = 1
         while x < maxw:
             nxt = s.item(i)
             if nxt is None:
                 break
-            w = nxt[0]
-            if x + length(f, w) > maxw:
-                # A word that doesn't fit is cut at the edge (only the next ones are).
-                d.text((x, base), w, font=f, fill=DIM, anchor="ls")
-                break
-            d.text((x, base), w, font=f, fill=DIM if i > 1 else MID, anchor="ls")
-            x += length(f, w + " ")
+            d.text((x, base), nxt[0], font=f, fill=MID if i == 1 else DIM, anchor="ls")
+            x += length(f, nxt[0] + " ") + 4
             i += 1
 
-    def _draw_field(self, app, d, y):
-        h = FIELD[2] * SCALE
-        x0, x1 = 4, W * SCALE - 4
-        d.rectangle((x0, y, x1 - 1, y + h - 1), fill=BLACK)
-        d.line((x0, y, x1 - 1, y), fill=DROP)
-        d.line((x0, y, x0, y + h - 1), fill=DROP)
-        d.line((x0, y + h - 1, x1 - 1, y + h - 1), fill=DIM)
-        d.line((x1 - 1, y, x1 - 1, y + h - 1), fill=DIM)
-        f = font(16)
+    def _draw_typed(self, app, d, y, h):
+        """What's typed so far: green while it's right, red once it isn't."""
+        x0, x1 = 6, W * SCALE - 6
+        f = font(18)
+        mid = y + h // 2
         if not app.steno_connected():
-            d.text((x0 + 6, y + h // 2), "Plug in the steno keyboard", font=f, fill=DIM,
-                   anchor="lm")
+            d.text((x0, mid), "Plug in the steno keyboard", font=font(16), fill=DIM, anchor="lm")
             return
         t = self.s.typed.strip()
         state = self.s.state()
         col = GREEN if state == "ok" else RED if state == "bad" else WHITE
-        room = x1 - x0 - 14
-        while t and length(f, t) > room:
+        while t and length(f, t) > x1 - x0 - 8:
             t = t[1:]
-        tx = x0 + 6
+        tx = x0
         if t:
-            d.text((tx, y + h // 2), t, font=f, fill=col, anchor="lm")
-            tx += length(f, t) + 1
-        d.rectangle((tx, y + 5, tx + 1, y + h - 6), fill=ORANGE)       # the caret
+            d.text((tx, mid), t, font=f, fill=col, anchor="lm")
+            tx += length(f, t) + 2
+        d.rectangle((tx, mid - 9, tx + 1, mid + 9), fill=ORANGE)      # the caret
 
     def _draw_hint(self, c, outline):
-        """The outline, and a diagram of each stroke: one stroke big with its
+        """A diagram of each stroke and the outline: one stroke big with its
         letters and the outline beside it, more small with it underneath."""
         ks = diagram.strokes(outline)
         bw, bh = diagram.size(True)
         if ks and len(ks) == 1:
             diagram.draw(c, 0, HINT_Y, ks[0], big=True)
-            x = bw + 6
+            x = bw + 8
             big = text_width(outline, 2) <= W - x
             c.text(x, HINT_Y + (bh - (14 if big else 7)) // 2, fit(outline, W - x), ORANGE,
                    scale=2 if big else 1)
             return
-        y = HINT_Y
-        if ks:
-            w, h = diagram.size(False)
-            x = 0
-            for n, k in enumerate(ks):
-                if x + w > W:
-                    c.text(x, y + 7, "+%d" % (len(ks) - n), MID)
-                    break
-                diagram.draw(c, x, y, k)
-                x += w + 6
-            y += h + 3
-        c.text(0, y, fit(outline, W), ORANGE)
+        if not ks:
+            c.text(0, HINT_Y + 4, fit(outline, W), ORANGE, scale=2 if text_width(outline, 2) <= W else 1)
+            return
+        w, h = diagram.size(False)
+        fit_all = (W + 6) // (w + 6)
+        shown = ks if len(ks) <= fit_all else ks[:max(1, (W - 14 + 6) // (w + 6))]
+        for i, k in enumerate(shown):
+            diagram.draw(c, i * (w + 6), HINT_Y, k)
+        if len(shown) < len(ks):
+            c.text(len(shown) * (w + 6), HINT_Y + 7, "+%d" % (len(ks) - len(shown)), MID)
+        c.text(0, HINT_Y + h + 1, fit(outline, W), ORANGE)
 
 
 class Results:
     modal = False
     TITLE = "RESULTS"
-    HELP = (("5", "SAME WORDS AGAIN"), ("6", "NEXT WORDS / LESSON"), ("F X", "SCROLL MISSES"))
+    HELP = (("5", "SAME WORDS AGAIN"), ("6", "NEXT WORDS / LESSON"), ("F X", "SCROLL THE MISSES"))
 
     def __init__(self, lesson, session, seen, mem):
         self.lesson, self.s, self.seen, self.mem = lesson, session, seen, mem
@@ -294,7 +286,7 @@ class Results:
             app.pop()
         elif k in ("up", "down"):
             n = len(self.s.misses())
-            self.top = max(0, min(max(0, n - 2), self.top + (1 if k == "down" else -1)))
+            self.top = max(0, min(max(0, n - 3), self.top + (1 if k == "down" else -1)))
         elif k.startswith("steno:"):
             pass
         elif k != "other":
@@ -302,29 +294,36 @@ class Results:
 
     def draw(self, app, c, st):
         s = self.s
-        c.text(0, 0, fit(self.lesson.title, W, keep_case=True), ORANGE, keep_case=True)
-        c.hline(0, 9, W, DROP)
+        c.text(0, 0, fit(simple(self.lesson.title), W, keep_case=True), ORANGE, keep_case=True)
+        c.hline(0, 8, W, DROP)
         # Two big numbers: speed and accuracy.
+        secs = int(s.elapsed())
         cols = (("WPM", str(s.wpm())), ("ACCURACY", pct(s.accuracy())))
         for i, (label, val) in enumerate(cols):
             cx = W // 4 + i * W // 2
-            c.text(cx, 13, val, WHITE, scale=2, align="center")
-            c.text(cx, 29, label, MID, align="center")
-        secs = int(s.elapsed())
-        words = sum(1 for r in s.results if r[2])
-        line = "%d WORDS  %d:%02d  +%d SEEN" % (words, secs // 60, secs % 60, self.seen)
-        if self.mem:
-            line += "  +%d MEMORISED" % self.mem
-        c.text(W // 2, 39, fit(line, W), DIM, align="center")
-        c.hline(0, 47, W, DROP)
+            c.text(cx, 12, val, WHITE, scale=2, align="center")
+            c.text(cx, 28, label, MID, align="center")
         misses = s.misses()
+        words = sum(1 for r in s.results if r[2])
+        bits = ["%d WORDS" % words, "%d:%02d" % (secs // 60, secs % 60), "+%d SEEN" % self.seen]
+        if self.mem:
+            bits.append("+%d MEMORISED" % self.mem)
+        line = "  ".join(bits)
+        if text_width(line) > W:
+            line = " ".join(bits)
+        c.text(W // 2, 38, fit(line, W), DIM, align="center")
+        c.hline(0, 46, W, DROP)
         if not misses:
             c.text(W // 2, 55, "NO MISSES", GREEN, align="center")
             return
-        for n, (w, stroke) in enumerate(misses[self.top:self.top + 2]):
-            y = 51 + n * 9
-            c.text(0, y, fit(w, W // 2 - 4, keep_case=True), WHITE, keep_case=True)
-            c.text(W // 2, y, fit(stroke, W // 2), ORANGE)
+        rows = misses[self.top:self.top + 3]
+        for n, (w, stroke) in enumerate(rows):
+            y = 49 + n * 8
+            c.text(0, y, fit(simple(w), W // 2 - 4, keep_case=True), WHITE, keep_case=True)
+            c.text(W, y, fit(stroke, W // 2 - 4), ORANGE, align="right")
+        if len(misses) > 3:
+            more = "%d-%d/%d" % (self.top + 1, self.top + len(rows), len(misses))
+            c.text(W // 2, 49, more, DIM, align="center")
 
 
 # ---- browsing ------------------------------------------------------------------
@@ -347,7 +346,7 @@ class Lessons(ListScreen):
     def __init__(self, cat, subcat=None, sel_id=None):
         super().__init__()
         self.cat, self.subcat = cat, subcat
-        self.TITLE = (subcat or cat).upper()
+        self.TITLE = simple(subcat or cat).upper()
         self.sel_id = sel_id
 
     def items(self, app, st):
@@ -355,7 +354,7 @@ class Lessons(ListScreen):
         if self.sel_id:
             self.sel = next((i for i, m in enumerate(ls) if m["id"] == self.sel_id), 0)
             self.sel_id = None
-        return [(None, m["title"], lesson_value(app, m),
+        return [(None, simple(m["title"]), lesson_value(app, m),
                  lambda a, lid=m["id"]: a.open_lesson(lid)) for m in ls]
 
     def softkeys(self, app, st):
@@ -379,7 +378,7 @@ class Groups(ListScreen):
         self.TITLE = cat.upper()
 
     def items(self, app, st):
-        return [(BOOK, name, str(n), lambda a, s=name: a.push(Lessons(self.cat, s)))
+        return [(BOOK, simple(name), str(n), lambda a, s=name: a.push(Lessons(self.cat, s)))
                 for name, n in app.course.subcategories(self.cat)]
 
 
@@ -434,7 +433,8 @@ class SettingsScreen(ListScreen):
 class ProgressScreen:
     modal = False
     TITLE = "PROGRESS"
-    HELP = ()
+    HELP = (("SEEN", "TYPED RIGHT 1-%d TIMES" % (MEMORISED - 1)),
+            ("MEMORISED", "TYPED RIGHT %d+ TIMES" % MEMORISED))
 
     def busy(self):
         return False
@@ -448,23 +448,25 @@ class ProgressScreen:
 
     def draw(self, app, c, st):
         seen, mem = app.progress.counts()
-        total = len({w for w in app.progress.d["met"]})
         ls = app.progress.d["lessons"]
-        done = sum(1 for p in ls.values() if p.get("done"))
         for i, (val, label) in enumerate(((seen, "SEEN"), (mem, "MEMORISED"))):
             cx = W // 4 + i * W // 2
-            c.text(cx, 0, str(val), WHITE, scale=2, align="center")
-            c.text(cx, 16, label, MID, align="center")
-        c.text(W // 2, 25, "TYPED RIGHT 1-%d TIMES / %d+" % (MEMORISED - 1, MEMORISED),
-               DIM, align="center")
-        c.hline(0, 33, W, DROP)
-        rows = (("WORDS MET", total), ("LESSONS PRACTISED", len(ls)),
-                ("LESSONS FINISHED", done),
-                ("BEST WPM", max([p.get("best_wpm", 0) for p in ls.values()] or [0])))
+            c.text(cx, 2, str(val), WHITE, scale=2, align="center")
+            c.text(cx, 18, label, MID, align="center")
+        c.hline(0, 27, W, DROP)
+        best = max([p.get("best_wpm", 0) for p in ls.values()] or [0])
+        rows = (("LESSONS STARTED", str(len(ls))),
+                ("LESSONS FINISHED", str(sum(1 for p in ls.values() if p.get("done")))),
+                ("BEST SPEED", "%d WPM" % best))
         for n, (label, val) in enumerate(rows):
-            y = 36 + n * 8
+            y = 31 + n * 10
             c.text(0, y, label, MID)
-            c.text(W, y, str(val), WHITE, align="right")
+            c.text(W, y, val, WHITE, align="right")
+        last = app.course.by_id.get(app.progress.last)
+        if last:
+            c.text(0, 62, "LAST", DIM)
+            c.text(text_width("LAST") + 6, 62, fit(simple(last["title"]), W - text_width("LAST") - 6,
+                                                   keep_case=True), MID, keep_case=True)
 
 
 class About:
@@ -535,7 +537,7 @@ class Steno(App):
         last = self.progress.last
         if last in self.course.by_id:
             m = self.course.by_id[last]
-            out.append((icons.PLAY, "CONTINUE", m["title"], lambda a: a.open_lesson(last)))
+            out.append((icons.PLAY, "CONTINUE", simple(m["title"]), lambda a: a.open_lesson(last)))
         elif self.course.ok:
             first = self.course.lessons[0]
             out.append((icons.PLAY, "START", first["title"],

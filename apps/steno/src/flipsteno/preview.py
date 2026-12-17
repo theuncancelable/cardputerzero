@@ -140,6 +140,9 @@ def preview(out):
 
     app = make()
     app.progress.d["met"] = {"was": 31, "her": 12, "the": 40, "of": 2}
+    app.progress.d["lessons"] = {"fundamentals/introduction": {"best_wpm": 38, "done": True},
+                                 "drills/top-100-words": {"best_wpm": 41}}
+    app.progress.d["last"] = "drills/top-100-words"
     app.push(ProgressScreen())
     shot("10-progress", app)
 

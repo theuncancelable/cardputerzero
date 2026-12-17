@@ -111,13 +111,19 @@ _SPACE = re.compile(r"\s+")
 _DASHES = re.compile(r"-{2,}")
 
 
-def plain(s, case=False, ignore=""):
-    """s as it's compared: simple typography, no accents, no spaces, the
-    lesson's ignored characters gone, lower case unless case matters."""
+def simple(s):
+    """s in simple typography: straight quotes, plain dashes, no accents (also
+    what the pixel font can draw)."""
     s = s.translate(_TYPO)
     if any(ord(ch) > 127 for ch in s):
         s = "".join(ch for ch in unicodedata.normalize("NFKD", s) if not unicodedata.combining(ch))
-    s = _DASHES.sub("-", _SPACE.sub("", s))
+    return s
+
+
+def plain(s, case=False, ignore=""):
+    """s as it's compared: simple typography, no accents, no spaces, the
+    lesson's ignored characters gone, lower case unless case matters."""
+    s = _DASHES.sub("-", _SPACE.sub("", simple(s)))
     for ch in ignore:
         s = s.replace(ch, "")
     return s if case else s.lower()
