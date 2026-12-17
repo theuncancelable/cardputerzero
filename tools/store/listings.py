@@ -114,13 +114,15 @@ APPS = [
          cats=["Education"], license="GPL-2.0-only", perms=dict(additional_hardware=True),
          shots=["3-practice-typing", "2-practice-miss", "6-results", "7-lessons", "5-story-two-strokes"],
          summary="Practise Typey Type's steno course with a USB steno keyboard",
-         text="All of Typey Type's lessons (fundamentals, drills, collections, stories) with their "
-              "suggested strokes and a steno diagram. Type with a steno keyboard that sends words over "
+         text="All of Typey Type's lessons (fundamentals, drills, collections, stories) with stroke "
+              "hints in Lapwing theory and a diagram on the EcoSteno's layout. Type with a steno "
+              "keyboard that sends words over "
               "USB, like an EcoSteno in word mode; the device's own keys drive the app. Words are marked "
               "right or wrong as you type, steno undo works, and you get WPM, accuracy, results and "
               "seen / memorised word counts saved per lesson. Stroke hints: always, after a miss or "
               "never.\n\nLessons from Typey Type for Stenographers by Di Does Digital "
-              "(didoesdigital.com), GPL-2.0; the app's own code is MIT."),
+              "(didoesdigital.com), GPL-2.0. Stroke hints from the Lapwing dictionaries by Aerick "
+              "(lapwing.aerick.ca), MIT. The app's own code is MIT."),
 ]
 
 

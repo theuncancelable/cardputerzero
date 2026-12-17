@@ -1,21 +1,26 @@
 """Steno outlines (Plover notation, e.g. "KPA/TPR", "-T", "1-D") and a
 diagram of a stroke on the Nolltronics EcoSteno, the keys in it lit.
 
-The EcoSteno's layout (nolltronics.com "Layer-Serial-Steno", and the
-noll/ecosteno QMK keymap): two halves; a 4-segment number bar, each segment
-two keys wide; a split S- and four star keys; the thumb keys under the
-inner columns. The mode / symbol keys on the far left aren't steno keys:
-they're drawn dark, for the shape.
+The EcoSteno's layout (nolltronics.com "Layer-Serial-Steno", the noll/ecosteno
+QMK keymap, and the board itself: its vowel keys sit half a key further out
+than the layer diagram shows). Two halves; a 4-segment number bar, each segment
+two keys wide; a split S- and four star keys; the mode / symbol keys on the far
+left aren't steno keys and are drawn dark, for the shape.
 
        [ #  ][ #  ]                  [ #  ][ #  ]
     [ ][S][T][P][H][*]            [*][F][P][L][T][D]
     [ ][S][K][W][R][*]            [*][R][B][G][S][Z]
-                [A][O]            [E][U]
+              [A][O]                [E][U]
 
 A key on the board twice (S-, *, #) lights everywhere it is: any of them does it.
+
+Drawn with PIL at the panel's native resolution (not the 2x pixel canvas):
+rounded keys, DejaVu letters, 1-bit, palette colours only.
 """
 
-from flipkit.gfx import BLACK, DIM, DROP, KEY, ORANGE
+from flipkit.gfx import BLACK, DROP, KEY, KEY_HI, MID, ORANGE
+
+from .fonts import font, length
 
 ORDER = "#STKPWHRAO*EUFRPBLGTSDZ"
 RIGHT = ORDER.index("F")                     # where "-" jumps to
@@ -23,7 +28,8 @@ DIGITS = {"1": 1, "2": 2, "3": 4, "4": 6, "5": 8, "0": 9, "6": 13, "7": 15, "8":
 
 NUM, TOP, BOTTOM, THUMB = range(4)
 L, R = 0, 1
-# (steno key: index in ORDER, None for a non-steno key), half, column, row, columns wide
+# (steno key: index in ORDER, None for a non-steno key), half, column, row, columns wide.
+# Left columns: 0 mode/symbol, 1 S, 2 T K, 3 P W, 4 H R, 5 *. Right: 0 *, 1 F R ... 5 D Z.
 KEYS = [
     (0, L, 1, NUM, 2), (0, L, 3, NUM, 2), (0, R, 1, NUM, 2), (0, R, 3, NUM, 2),
     (None, L, 0, TOP, 1), (1, L, 1, TOP, 1), (2, L, 2, TOP, 1), (4, L, 3, TOP, 1),
@@ -34,14 +40,14 @@ KEYS = [
     (19, R, 4, TOP, 1), (21, R, 5, TOP, 1),
     (10, R, 0, BOTTOM, 1), (14, R, 1, BOTTOM, 1), (16, R, 2, BOTTOM, 1), (18, R, 3, BOTTOM, 1),
     (20, R, 4, BOTTOM, 1), (22, R, 5, BOTTOM, 1),
-    (8, L, 4, THUMB, 1), (9, L, 5, THUMB, 1), (11, R, 0, THUMB, 1), (12, R, 1, THUMB, 1),
+    # The thumbs: half a key out from the inner columns.
+    (8, L, 3.5, THUMB, 1), (9, L, 4.5, THUMB, 1), (11, R, 0.5, THUMB, 1), (12, R, 1.5, THUMB, 1),
 ]
 
-# Sizes in canvas px: key width and height, number-bar height, the width of the
-# (non-steno) mode column, the gap between the halves, the gap above the thumbs.
-BIG = dict(cw=7, ch=7, nh=3, mode=3, mid=6, thumb=0)       # letters on the keys
-SMALL = dict(cw=4, ch=4, nh=2, mode=2, mid=3, thumb=0)
-GAP = 10                                                   # between two strokes' diagrams
+# Sizes in native px: key width and height, gap, number-bar height, the mode
+# column's width, the gap between the halves, corner radius, letter size.
+BIG = dict(kw=16, kh=17, gap=2, nh=8, mode=6, mid=10, r=3, text=12)
+SMALL = dict(kw=8, kh=8, gap=2, nh=5, mode=4, mid=6, r=2, text=0)
 
 
 def parse(stroke):
@@ -68,42 +74,62 @@ def parse(stroke):
 
 def strokes(outline):
     """[set of keys] for each stroke of an outline, or None if any isn't steno."""
+    if not outline:
+        return None
     out = [parse(s) for s in outline.split("/")]
     return None if any(k is None for k in out) else out
 
 
-def _geometry(big):
-    g = BIG if big else SMALL
-    pitch = g["cw"] + 1
-    rows = {NUM: 0, TOP: g["nh"] + 1}
-    rows[BOTTOM] = rows[TOP] + g["ch"] + 1
-    rows[THUMB] = rows[BOTTOM] + g["ch"] + 1 + g["thumb"]
-    return g, pitch, rows
-
-
-def _x(g, pitch, half, col):
-    """Left edge of a column: the narrow mode column, five keys, the gap, six keys."""
-    left = g["mode"] + 1
+def _x(g, half, col):
+    """Left edge of a column (fractional for the thumbs)."""
+    pitch = g["kw"] + g["gap"]
+    left = g["mode"] + g["gap"]
     if half == L:
         return 0 if col == 0 else left + (col - 1) * pitch
-    return left + 5 * pitch + g["mid"] + col * pitch
+    return left + 5 * pitch - g["gap"] + g["mid"] + col * pitch
+
+
+def _y(g, row):
+    step = g["kh"] + g["gap"]
+    return {NUM: 0, TOP: g["nh"] + g["gap"], BOTTOM: g["nh"] + g["gap"] + step,
+            THUMB: g["nh"] + g["gap"] + 2 * step}[row]
 
 
 def size(big):
-    """(width, height) of a diagram in canvas px."""
-    g, pitch, rows = _geometry(big)
-    return _x(g, pitch, R, 6) - 1, rows[THUMB] + g["ch"]
+    """(width, height) of a diagram in native px."""
+    g = BIG if big else SMALL
+    return int(_x(g, R, 6) - g["gap"]), _y(g, THUMB) + g["kh"]
 
 
-def draw(c, x, y, keys, big=False):
-    """One stroke's diagram with its top-left at (x, y). big: letters on the keys."""
-    g, pitch, rows = _geometry(big)
+def draw(d, x, y, keys, big=False):
+    """One stroke's diagram on an ImageDraw d, top-left at native (x, y)."""
+    g = BIG if big else SMALL
+    f = font(g["text"], True) if g["text"] else None
     for k, half, col, row, wide in KEYS:
-        kx = x + _x(g, pitch, half, col)
-        ky = y + rows[row]
-        kw = g["mode"] if k is None else wide * pitch - 1
-        kh = g["nh"] if row == NUM else g["ch"]
+        kx = x + int(round(_x(g, half, col)))
+        ky = y + _y(g, row)
+        kw = g["mode"] if k is None else wide * (g["kw"] + g["gap"]) - g["gap"]
+        kh = g["nh"] if row == NUM else g["kh"]
         on = k is not None and k in keys
-        c.fill(kx, ky, kw, kh, ORANGE if on else DROP if k is None else KEY)
-        if big and k is not None and row != NUM:
-            c.text(kx + 1, ky + (kh - 7) // 2, ORDER[k], BLACK if on else DIM)
+        if k is None:
+            d.rounded_rectangle((kx, ky, kx + kw - 1, ky + kh - 1), radius=1, fill=DROP)
+            continue
+        d.rounded_rectangle((kx, ky, kx + kw - 1, ky + kh - 1), radius=g["r"],
+                            fill=ORANGE if on else KEY, outline=None if on else KEY_HI)
+        if f and row != NUM:
+            ch = ORDER[k]
+            d.text((kx + kw / 2, ky + kh / 2 + 1), ch, font=f, fill=BLACK if on else MID,
+                   anchor="mm")
+
+
+def draw_outline(d, x, y, w, h, outline, sizes=(26, 22, 18, 15, 13, 11), color=ORANGE):
+    """The outline as text, as big as fits in w x h, vertically centred."""
+    for size_ in sizes:
+        f = font(size_, True)
+        if length(f, outline) <= w and size_ <= h:
+            break
+    while len(outline) > 1 and length(f, outline) > w:
+        outline = outline[:-2] + "\u2026"
+    d.text((x, y + h / 2), outline, font=f, fill=color, anchor="lm")
+
+

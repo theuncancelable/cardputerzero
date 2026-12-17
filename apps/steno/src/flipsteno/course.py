@@ -175,6 +175,32 @@ class Session:
             self._target = (self.pos, plain(w, self.case, self.ignore))
         return self._target[1]
 
+    def marks(self):
+        """The current word as typed so far, monkeytype style:
+        ([(char, "ok" | "bad" | "todo")], extra typed past its end, caret index)."""
+        word = self.item()[0]
+        target, typed = self.target(), plain(self.typed, self.case, self.ignore)
+        same = 0
+        while same < min(len(target), len(typed)) and target[same] == typed[same]:
+            same += 1
+        out, pos, caret = [], 0, None
+        for i, ch in enumerate(word):
+            n = len(plain(ch, self.case, self.ignore))
+            if caret is None and n and pos >= len(typed):
+                caret = i
+            if n == 0:
+                st = "ok" if pos < same or (pos and pos <= same and pos == len(typed)) else "todo"
+            elif pos + n <= same:
+                st = "ok"
+            elif pos < len(typed):
+                st = "bad"
+            else:
+                st = "todo"
+            out.append((ch, st))
+            pos += n
+        extra = self.typed.strip()[-(len(typed) - len(target)):] if len(typed) > len(target) else ""
+        return out, extra, len(word) if caret is None else caret
+
     def state(self):
         """'' nothing typed, 'ok' typed so far is right, 'bad' it isn't."""
         t = plain(self.typed, self.case, self.ignore)

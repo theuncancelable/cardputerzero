@@ -83,6 +83,18 @@ def test_space_after_words():
     assert s.done
 
 
+def test_monkeytype_marks():
+    s = Session(lesson([("part", "PART"), ("said,", "SED/KW-BG")]))
+    assert s.marks() == ([("p", "todo"), ("a", "todo"), ("r", "todo"), ("t", "todo")], "", 0)
+    typed(s, " pr", settle=False)
+    assert s.marks() == ([("p", "ok"), ("a", "bad"), ("r", "todo"), ("t", "todo")], "", 2)
+    typed(s, "\b\b\bparts", settle=False)
+    assert s.marks()[1] == "s" and all(st == "ok" for _, st in s.marks()[0])
+    typed(s, "\b")
+    typed(s, " said,")
+    assert s.done
+
+
 def test_session_limits_and_reps():
     items = [(str(i), "S") for i in range(10)]
     s = Session(lesson(items), start=8, limit=5, reps=3)

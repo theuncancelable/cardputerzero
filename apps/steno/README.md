@@ -7,11 +7,20 @@ Backspace). The CardputerZero's own keys drive the app; the steno keyboard only
 types into the practice field.
 
 - **Course:** all 470 lessons of Typey Type for Stenographers by Di Does Digital
-  (fundamentals, drills, collections, stories), each word with its suggested
-  strokes. The data is GPL-2.0 and not in git: `tools/build_data.py` downloads
-  typey-type-data at a pinned commit and writes `data/index.json` and
-  `data/lessons.bin` (zlib'd `word<TAB>stroke` records per lesson), plus the
-  licence and source note. `deploy.sh` builds it if it's missing.
+  (fundamentals, drills, collections, stories). The words are GPL-2.0 and not in
+  git: `tools/build_data.py` downloads typey-type-data at a pinned commit and
+  writes `data/index.json` and `data/lessons.bin` (zlib'd `word<TAB>outline`
+  records per lesson), plus the licences and source note. `deploy.sh` builds it
+  if it's missing.
+- **Stroke hints:** Lapwing theory, not Typey Type's Plover-theory strokes
+  (`tools/lapwing.py`). The Lapwing dictionaries (aerickt/plover-lapwing-aio,
+  MIT, pinned) are merged in the order the user's Javelin firmware loads them,
+  plus Emily's symbols (its table read with `ast`, not run; strokes it claims
+  aren't offered from Lapwing). A word not in them is built as Lapwing writes it:
+  punctuation and quotes as their own strokes, KPA for a capital, prefix and
+  suffix strokes, hyphen and dash strokes, glued numbers, fingerspelling last.
+  About 0.2% of the words have none ("No Lapwing outline"). Jeff phrasing is a
+  program and isn't run, so its phrase strokes aren't offered.
 - **Steno keyboard:** any input device named like a steno keyboard
   (`stenoinput.STENO_NAMES`), or any USB keyboard with letter keys. It's grabbed
   and read without the kit's key map, so its letters never move the UI. Hot-plug
@@ -27,9 +36,10 @@ types into the practice field.
   1/3/5; stories run once). Stroke hints always, after a miss, or never; the HINT
   soft key shows them anyway. The diagram is drawn from the outline (Plover
   notation) on the EcoSteno's own layout (two halves, a 4-segment number bar,
-  split S-, four star keys, thumbs under the inner columns; from Nolltronics'
-  layer diagram and the noll/ecosteno QMK keymap). One stroke gets a lettered
-  diagram.
+  split S-, four star keys, the vowel keys half a key out from the inner
+  columns; from Nolltronics' layer diagram, the noll/ecosteno QMK keymap and the
+  board), at the panel's native resolution with DejaVu letters. One stroke gets
+  a big lettered diagram, more get small ones.
 - **Progress:** `~/.local/share/flipsteno/progress.json`. Words typed right 1-29
   times are *seen*, 30+ *memorised* (Typey Type's thresholds). Each lesson keeps
   where it's up to, its best WPM and accuracy, and whether it's been finished.

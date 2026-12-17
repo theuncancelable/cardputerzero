@@ -8,10 +8,9 @@ native resolution, 1-bit (a photo layer drawn in the kit's palette, so themes
 remap it); everything else is the kit's pixel art.
 """
 
-import os
 import time
 
-from PIL import Image, ImageDraw, ImageFont
+from PIL import Image, ImageDraw
 
 from flipkit import icons
 from flipkit.gfx import (BLACK, DIM, DROP, GREEN, KEY, MID, ORANGE, RED, SCALE, W, WHITE, fit,
@@ -19,11 +18,8 @@ from flipkit.gfx import (BLACK, DIM, DROP, GREEN, KEY, MID, ORANGE, RED, SCALE, 
 from flipkit.ui import AH, App, Confirm, ListScreen
 
 from . import diagram
+from .fonts import font, length
 from .course import MEMORISED, Session, simple
-
-HERE = os.path.dirname(os.path.abspath(__file__))
-FONT_DIRS = (os.environ.get("FLIPSTENO_FONTS", ""), "/usr/share/fonts/truetype/dejavu",
-             os.path.join(HERE, "..", "..", "..", "..", "tools", "uicheck", "fixtures", "fonts"))
 
 CREDIT = "Lessons: Typey Type by DiDoesDigital"
 
@@ -38,27 +34,6 @@ WORD_LIMITS = (15, 45, 100, 0)
 REPEATS = (1, 3, 5)
 DEFAULTS = {"hints": "always", "words": 45, "reps": 3, "case": False, "scores": True}
 
-_fonts = {}
-
-
-def font(size, bold=False):
-    key = (size, bold)
-    if key not in _fonts:
-        name = "DejaVuSans-Bold.ttf" if bold else "DejaVuSans.ttf"
-        path = next((os.path.join(d, name) for d in FONT_DIRS
-                     if d and os.path.exists(os.path.join(d, name))), None)
-        _fonts[key] = ImageFont.truetype(path, size) if path else ImageFont.load_default()
-    return _fonts[key]
-
-
-def length(f, s):
-    """Advance of s drawn 1-bit (a little wider than the smooth metrics)."""
-    try:
-        return f.getlength(s, mode="1")
-    except TypeError:
-        return f.getlength(s)
-
-
 def pct(x):
     return "--" if x is None else "%d%%" % int(round(x * 100))
 
@@ -68,11 +43,10 @@ def pct(x):
 # Layout in canvas px (the panel shows them 2x). The canvas's usable height is
 # AH() (71): a header line, the word, what's typed, then the strokes.
 HEAD_LINE = 8              # under the header: a line that fills with progress
-WORD = (10, 30)            # the current word (big) and the next ones
-TYPED = (30, 40)           # what the steno keyboard typed
-NATIVE = (WORD[0], TYPED[1])   # rows drawn at native resolution
-HINT_Y = 41                # the strokes: diagram and outline
-WORD_SIZES = (30, 26, 22, 18, 15, 12)
+WORD = (10, 34)            # the current word (big, coloured as it's typed) and the next ones
+NATIVE = WORD[0]           # from here down to the soft keys: drawn at native resolution
+HINT_Y = 36                # the strokes: diagram and outline
+WORD_SIZES = (34, 30, 26, 22, 18, 15, 12)
 
 
 class Practice:
@@ -160,94 +134,97 @@ class Practice:
             return
         # Header: how far through, the scores; under it a line that fills up.
         c.text(0, 0, "%d/%d" % (s.pos + 1, len(s.order)), MID)
-        if app.settings["scores"]:
+        if not app.steno_connected():
+            c.text(W, 0, "NO STENO KEYBOARD", RED, align="right")
+        elif app.settings["scores"]:
             c.text(W, 0, "%d WPM  %s" % (s.wpm(), pct(s.accuracy())), MID, align="right")
         c.hline(0, HEAD_LINE, W, DROP)
         c.hline(0, HEAD_LINE, int(round(W * s.pos / max(1, len(s.order)))), ORANGE)
 
-        # Native layer: the words, the typed text.
-        y0, y1 = NATIVE
-        img = Image.new("RGB", (W * SCALE, (y1 - y0) * SCALE), BLACK)
+        # Native layer: the words, the typed text, the strokes.
+        y0 = NATIVE
+        img = Image.new("RGB", (W * SCALE, (AH() - y0) * SCALE), BLACK)
         d = ImageDraw.Draw(img)
         d.fontmode = "1"
-        self._draw_words(d, (WORD[1] - y0) * SCALE - 8)
-        self._draw_typed(app, d, (TYPED[0] - y0) * SCALE, (TYPED[1] - TYPED[0]) * SCALE)
+        self._draw_words(d, (WORD[1] - y0) * SCALE - 10)
+        hy, hh = (HINT_Y - y0) * SCALE, (AH() - HINT_Y) * SCALE
+        outline = s.item()[1]
+        if self.show_hint(app):
+            self._draw_hint(d, hy, hh, outline)
+        elif app.settings["hints"] == "miss":
+            d.text((W * SCALE // 2, hy + hh // 2), "Strokes show on a miss", font=font(13),
+                   fill=DIM, anchor="mm")
         c.photo = (img, (0, y0 * SCALE))
         c.photo_real = False                     # palette colours: the theme remaps them
         c.over = []
 
-        # The strokes.
-        outline = s.item()[1]
-        if self.show_hint(app):
-            self._draw_hint(c, outline)
-        elif app.settings["hints"] == "miss":
-            c.text(W // 2, HINT_Y + 10, "STROKES SHOW ON A MISS", DROP, align="center")
-
     def _draw_words(self, d, base):
-        """The current word as big as fits, the next ones after it, smaller."""
-        s, x, maxw = self.s, 6, W * SCALE - 6
+        """The current word as big as fits, each letter coloured as it's typed
+        (monkeytype style: white when right, red when wrong, extra letters red
+        after it, a caret where the next one goes); the next words after it."""
+        s, x0, maxw = self.s, 6, W * SCALE - 6
+        marks, extra, caret = s.marks()
         cur = s.item()[0]
         for size in WORD_SIZES:
             fb = font(size, True)
-            if length(fb, cur) <= maxw - x:
+            if length(fb, cur + extra) <= maxw - x0:
                 break
-        d.text((x, base), cur, font=fb, fill=WHITE, anchor="ls")
-        x += length(fb, cur) + 14
+        x, caret_x = x0, None
+        colour = {"ok": WHITE, "bad": RED, "todo": MID}
+        for i, (ch, st) in enumerate(marks):
+            if i == caret:
+                caret_x = x
+            d.text((x, base), ch, font=fb, fill=colour[st], anchor="ls")
+            x += length(fb, cur[:i + 1]) - length(fb, cur[:i])      # kerning-free advance
+        if extra:
+            d.text((x, base), extra, font=fb, fill=RED, anchor="ls")
+            x += length(fb, extra)
+        if caret_x is None:
+            caret_x = x
+        top = base - int(fb.size * 0.78)
+        d.rectangle((caret_x - 1, top, caret_x, base + 3), fill=ORANGE)
+        x += 16
         f = font(16)
         i = 1
         while x < maxw:
             nxt = s.item(i)
             if nxt is None:
                 break
-            d.text((x, base), nxt[0], font=f, fill=MID if i == 1 else DIM, anchor="ls")
+            d.text((x, base), nxt[0], font=f, fill=DIM, anchor="ls")
             x += length(f, nxt[0] + " ") + 4
             i += 1
 
-    def _draw_typed(self, app, d, y, h):
-        """What's typed so far: green while it's right, red once it isn't."""
-        x0, x1 = 6, W * SCALE - 6
-        f = font(18)
-        mid = y + h // 2
-        if not app.steno_connected():
-            d.text((x0, mid), "Plug in the steno keyboard", font=font(16), fill=DIM, anchor="lm")
-            return
-        t = self.s.typed.strip()
-        state = self.s.state()
-        col = GREEN if state == "ok" else RED if state == "bad" else WHITE
-        while t and length(f, t) > x1 - x0 - 8:
-            t = t[1:]
-        tx = x0
-        if t:
-            d.text((tx, mid), t, font=f, fill=col, anchor="lm")
-            tx += length(f, t) + 2
-        d.rectangle((tx, mid - 9, tx + 1, mid + 9), fill=ORANGE)      # the caret
-
-    def _draw_hint(self, c, outline):
-        """A diagram of each stroke and the outline: one stroke big with its
-        letters and the outline beside it, more small with it underneath."""
+    def _draw_hint(self, d, y, h, outline):
+        """The Lapwing outline and a diagram of each stroke on the EcoSteno's
+        layout: one stroke big with its letters and the outline beside it, more
+        small with the outline underneath (native px: y, h the area's rows)."""
+        x0, full = 4, W * SCALE - 4
         ks = diagram.strokes(outline)
-        bw, bh = diagram.size(True)
-        if ks and len(ks) == 1:
-            diagram.draw(c, 0, HINT_Y, ks[0], big=True)
-            x = bw + 8
-            big = text_width(outline, 2) <= W - x
-            c.text(x, HINT_Y + (bh - (14 if big else 7)) // 2, fit(outline, W - x), ORANGE,
-                   scale=2 if big else 1)
-            return
         if not ks:
-            c.text(0, HINT_Y + 4, fit(outline, W), ORANGE, scale=2 if text_width(outline, 2) <= W else 1)
+            text = outline or "No Lapwing outline"
+            diagram.draw_outline(d, x0, y, full - x0, h, text, color=ORANGE if outline else DIM)
             return
-        w, h = diagram.size(False)
-        step = w + diagram.GAP
-        fit_all = (W + diagram.GAP) // step
-        shown = ks if len(ks) <= fit_all else ks[:max(1, (W - 14 + diagram.GAP) // step)]
+        if len(ks) == 1:
+            bw, bh = diagram.size(True)
+            diagram.draw(d, x0, y + (h - bh) // 2, ks[0], big=True)
+            x = x0 + bw + 12
+            diagram.draw_outline(d, x, y, full - x, h, outline)
+            return
+        w, sh = diagram.size(False)
+        gap = 18
+        step = w + gap
+        fit_all = (full - x0 + gap) // step
+        shown = ks if len(ks) <= fit_all else ks[:max(1, (full - x0 - 26 + gap) // step)]
         for i, k in enumerate(shown):
-            diagram.draw(c, i * step, HINT_Y, k)
+            diagram.draw(d, x0 + i * step, y, k)
             if i:                                  # a stroke boundary, like the "/"
-                c.vline(i * step - diagram.GAP // 2, HINT_Y + 2, h - 4, DIM)
+                lx = x0 + i * step - gap // 2
+                d.line((lx, y + 4, lx, y + sh - 4), fill=DIM)
         if len(shown) < len(ks):
-            c.text(len(shown) * step, HINT_Y + 6, "+%d" % (len(ks) - len(shown)), MID)
-        c.text(0, HINT_Y + h + 1, fit(outline, W), ORANGE)
+            d.text((x0 + len(shown) * step, y + sh // 2), "+%d" % (len(ks) - len(shown)),
+                   font=font(15, True), fill=MID, anchor="lm")
+        diagram.draw_outline(d, x0, y + sh + 2, full - x0, h - sh - 2, outline,
+                             sizes=(16, 14, 12, 11))
 
 
 class Results:
@@ -477,11 +454,11 @@ class About:
     TITLE = "ABOUT"
     HELP = ()
     LINES = ("STENO PRACTICE",
-             "Lessons, words and strokes from Typey Type",
-             "for Stenographers by Di Does Digital",
-             "(didoesdigital.com), GPL-2.0.",
-             "Type with any steno keyboard that sends",
-             "words as a USB keyboard (e.g. EcoSteno).")
+             "Lessons from Typey Type for Stenographers",
+             "by Di Does Digital (didoesdigital.com), GPL-2.0.",
+             "Stroke hints: Lapwing theory by Aerick",
+             "(lapwing.aerick.ca), MIT, and Emily's symbols.",
+             "Diagrams: the Nolltronics EcoSteno layout.")
 
     def busy(self):
         return False
@@ -501,12 +478,8 @@ class About:
         d.fontmode = "1"
         f = font(12)
         for n, line in enumerate(self.LINES[1:]):
-            d.text((4, 2 + n * 16 + (6 if n >= 3 else 0)), line, font=f,
-                   fill=WHITE if n < 3 else MID)
-        y = 2 + 5 * 16 + 10
-        if app.course.source:
-            d.text((4, y), "Data: typey-type-data @ " + app.course.source.rsplit("/", 1)[1][:10],
-                   font=font(10), fill=DIM)
+            d.text((4, 2 + n * 16 + 6 * (n // 2)), line, font=f,
+                   fill=WHITE if n < 2 else MID if n < 4 else DIM)
         c.photo = (img, (0, 12 * SCALE))
         c.photo_real = False
         c.over = []
@@ -521,7 +494,7 @@ class Home(ListScreen):
 class Steno(App):
     TITLE = "STENO"
     HELP = (("F X", "CHOOSE"), ("OK", "OPEN"), ("STENO KB", "PRACTICE ONLY"),
-            ("LESSONS", "BY TYPEY TYPE"))
+            ("HINTS", "LAPWING THEORY"))
 
     def __init__(self, course, progress, clock=time.monotonic, steno=None):
         super().__init__()

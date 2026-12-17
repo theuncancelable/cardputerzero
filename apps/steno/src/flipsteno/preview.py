@@ -22,12 +22,12 @@ FIXTURE = [
      [("the", "-T"), ("of", "-F"), ("and", "SKP"), ("to", "TO"), ("in", "TPH"),
       ("that", "THA"), ("is", "S"), ("it", "T")]),
     ("collections/tech/git", "Git commands", "Collections", "Tech",
-     [("git status", "TKPWEUT/STAT"), ("commit", "KMEUT")]),
+     [("git status", "TKPWEUT/STA*TS"), ("commit", "KPHEUT")]),
     ("stories/aesop/the-fox-and-the-grapes", "The Fox and the Grapes", "Stories",
      "Aesop's Fables",
-     [("A", "AEU"), ("famished", "TPAPL/EURB/-D"), ("Fox", "KPA*/TPOBGS"), ("saw", "SA"),
-      ("some", "SOPL"), ("clusters", "KHRUS/TERS"), ("of", "-F"), ("ripe", "RAOEUP"),
-      ("black", "PWHRABG"), ("grapes", "TKPWRAEUPS")]),
+     [("A", "KPA/AEU"), ("famished", "TPA/PHEURB/-D"), ("Fox", "KPA/TPOBGS"), ("saw", "SAU"),
+      ("some", "SOPL"), ("clusters", "KHRUS/TERZ"), ("of", "-F"), ("ripe", "RAOEUP"),
+      ("black", "PWHRABG"), ("grapes", "TKPWRAEUPZ"), ("Constantinople", "")]),
 ]
 
 
