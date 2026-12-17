@@ -31,7 +31,7 @@ PYTHONPATH=src python3 -m fliplaunch.offscreen "$APP/poweroff.fb"
 mkdir -p "$STAGE/usr/lib/systemd/system-shutdown"
 cat > "$STAGE/usr/lib/systemd/system-shutdown/fliplaunch-off" <<'HOOK'
 #!/bin/sh
-# fliplaunch: show "POWERED OFF / slide the switch" on the LCD before power-off.
+# fliplaunch: leave the powered-off picture (power icon, switch off then on) on the LCD.
 [ "$1" = poweroff ] || exit 0
 img=/usr/share/APPLaunch/apps/fliplaunch/poweroff.fb
 fb=$(readlink -f /dev/fb_lcd 2>/dev/null)
